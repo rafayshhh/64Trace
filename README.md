@@ -36,6 +36,14 @@ Public Chess APIs ──▶ Platform API Services (Dio) ──▶ Repositories �
                                               Presentation Layer (UI)
 ```
 
+## Key Features
+- **Unified Overview & Player Explorer** — Track Chess.com and Lichess activity together (with ratings kept strictly separate) and explore any public Chess.com or Lichess player.
+- **Stockfish 19 Game Analyzer** — Local offline full-game evaluation, move classifications, accuracy scores, and interactive PV exploration.
+- **Training Center** — Spaced-repetition mistake library extracted from your analyzed games.
+- **Player Analytics & Yearly Recap** — Contribution heatmaps, opening & time-control breakdowns, and shareable annual recap cards.
+- **Themes & Customization** — 7 application themes with Light/Dark/System modes, 10 board themes, 7 piece styles, interface density, and reduced-motion preferences.
+- **Guided Onboarding** — Welcoming first-launch setup for public Chess.com/Lichess profiles and appearance preferences, replayable anytime from Settings.
+
 ## Development Setup
 1. Ensure Flutter (stable) is installed:
    ```bash

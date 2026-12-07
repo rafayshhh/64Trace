@@ -1,5 +1,13 @@
 # Changelog
 
+## Milestone 3.9 — UI/UX, Theming, Customization & Onboarding Overhaul (`main`, 2026-12-08)
+### Added
+- **Centralized Theme Engine (`lib/app/theme/app_palette.dart`, `lib/features/themes/app_theme_controller.dart`):** Added `AppPalette` (`ThemeExtension`) with 7 curated themes (*64Trace Default*, *Midnight*, *Graphite*, *Forest*, *Ocean*, *Warm Sand*, *Classic*), Light/Dark/System appearance modes, `InterfaceDensity` (Comfortable/Compact), and `reducedMotion` persisted in Hive `settings_box`.
+- **Themes & Customization Hub (`lib/features/themes/board_theme_screen.dart`):** Expanded `BoardThemePreset` to 10 board themes and `PieceThemePreset` to 7 piece styles with live interactive `ChessboardWidget` preview, board display toggles, and Reset to Defaults.
+- **Onboarding Experience (`lib/features/onboarding/onboarding_screen.dart`):** Added `/onboarding` with welcome screen, 5-page feature tour, separate Chess.com/Lichess public username setup, theme personalization, and replay support from Settings.
+- **Player Explorer (`lib/features/player_explorer/`):** Added `/explorer` to search public Chess.com and Lichess players separately and open their public games in the Game Analyzer.
+- **Regression Tests:** Added `test/themes/app_theme_controller_test.dart` and `test/onboarding/onboarding_screen_test.dart` (93 tests passing).
+
 ## Milestone 3.8 — Master Engineering Audit & Stabilization (`feature/game-import-foundation`, 2026-12-08)
 ### Fixed
 - **UCI Timeout Recovery Fence:** `UciProtocolDriver.evaluatePosition` now runs `stop` -> `bestmove` flush -> `isready`/`readyok` synchronization on search timeouts so delayed responses cannot leak into subsequent searches.
