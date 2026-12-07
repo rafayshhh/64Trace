@@ -6,6 +6,7 @@ import 'app/theme/app_theme.dart';
 import 'core/constants/app_constants.dart';
 import 'core/storage/local_storage_service.dart';
 import 'features/accounts/account_controller.dart';
+import 'features/themes/app_theme_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,14 +27,24 @@ class Trace64App extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final themeMode = ref.watch(themeModeProvider);
+    final themePrefs = ref.watch(appThemePreferencesProvider);
 
     return MaterialApp.router(
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: themeMode,
+      theme: AppTheme.buildTheme(
+        themePrefs.themePreset,
+        Brightness.light,
+        density: themePrefs.density,
+        reducedMotion: themePrefs.reducedMotion,
+      ),
+      darkTheme: AppTheme.buildTheme(
+        themePrefs.themePreset,
+        Brightness.dark,
+        density: themePrefs.density,
+        reducedMotion: themePrefs.reducedMotion,
+      ),
+      themeMode: themePrefs.themeMode,
       routerConfig: appRouter,
     );
   }

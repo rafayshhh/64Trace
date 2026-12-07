@@ -9,6 +9,7 @@ import '../../features/analysis/screens/game_analyzer_screen.dart';
 import '../../features/analytics/screens/player_analytics_screen.dart';
 import '../../features/games/games_screen.dart';
 import '../../features/imports/import_controller.dart';
+import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/overview/overview_screen.dart';
 import '../../features/player_explorer/player_explorer_screen.dart';
 import '../../features/ratings/ratings_screen.dart';
@@ -34,6 +35,7 @@ abstract final class AppRoutes {
   static const String recap = '/recap';
   static const String explorer = '/explorer';
   static const String themes = '/themes';
+  static const String onboarding = '/onboarding';
   static const String analyzer = '/analyzer/:gameId';
 
   static String analyzerFor(String gameId, {int? ply}) {
@@ -177,6 +179,12 @@ final appRouter = GoRouter(
           },
         );
       },
+    ),
+    GoRoute(
+      path: AppRoutes.onboarding,
+      builder: (context, state) => OnboardingScreen(
+        isReplay: state.uri.queryParameters['replay'] == 'true',
+      ),
     ),
   ],
 );

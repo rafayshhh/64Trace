@@ -23,7 +23,7 @@ class ChessboardWidget extends StatelessWidget {
     this.onSquareTap,
     this.allowSideToMoveInteraction = false,
     this.onLegalMoveSelected,
-    this.boardTheme = BoardThemePreset.classicGreen,
+    this.boardTheme = BoardThemePreset.traceSignature,
     this.showCoordinates = true,
   });
 

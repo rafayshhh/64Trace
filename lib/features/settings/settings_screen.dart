@@ -204,12 +204,23 @@ class SettingsScreen extends ConsumerWidget {
                 const Divider(),
                 ListTile(
                   leading: const Icon(Icons.palette_outlined),
-                  title: const Text('Board & Piece Themes'),
+                  title: const Text('Themes & Customization'),
                   subtitle: const Text(
-                    'Customize board colors, coordinates, and piece style',
+                    'App themes, appearance mode, board colors, and piece styles',
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.push(AppRoutes.themes),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.explore_outlined),
+                  title: const Text('Replay Product Guide'),
+                  subtitle: const Text(
+                    'Revisit the 64Trace welcome and onboarding tour',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () =>
+                      context.push('${AppRoutes.onboarding}?replay=true'),
                 ),
               ],
             ),

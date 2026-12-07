@@ -9,12 +9,12 @@ import 'package:trace64/features/themes/board_theme_screen.dart';
 void main() {
   test('BoardCustomization serializes and deserializes cleanly', () {
     const custom = BoardCustomization(
-      boardTheme: BoardThemePreset.ocean,
+      boardTheme: BoardThemePreset.blue,
       pieceTheme: PieceThemePreset.neo,
       showCoordinates: false,
     );
     final decoded = BoardCustomization.fromJsonString(custom.toJsonString());
-    expect(decoded.boardTheme, BoardThemePreset.ocean);
+    expect(decoded.boardTheme, BoardThemePreset.blue);
     expect(decoded.pieceTheme, PieceThemePreset.neo);
     expect(decoded.showCoordinates, isFalse);
   });
@@ -32,11 +32,25 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.byType(ChessboardWidget),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byType(ChessboardWidget), findsOneWidget);
-    expect(find.text('Tournament Walnut'), findsOneWidget);
 
-    await tester.tap(find.text('Tournament Walnut'));
+    await tester.scrollUntilVisible(
+      find.text('Walnut'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Walnut'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byType(ChessboardWidget),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byType(ChessboardWidget), findsOneWidget);
   });
 }

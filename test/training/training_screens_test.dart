@@ -407,6 +407,11 @@ void main() {
       expect(find.byType(TrainingProgressScreen), findsOneWidget);
       expect(find.text('Completed Sessions'), findsOneWidget);
       expect(find.text('Recent Training Activity'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Session History'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Session History'), findsOneWidget);
     },
   );
