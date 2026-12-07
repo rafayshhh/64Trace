@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+
 import '../../core/constants/app_constants.dart';
 import '../../core/errors/app_failure.dart';
 import '../../core/network/dio_client.dart';
@@ -8,7 +9,8 @@ import '../models/linked_account.dart';
 /// Respects rate limits and public-only access.
 class ChessComApiService {
   ChessComApiService({Dio? dio})
-      : _dio = dio ?? DioClientFactory.create(baseUrl: AppConstants.chessComBaseUrl);
+    : _dio =
+          dio ?? DioClientFactory.create(baseUrl: AppConstants.chessComBaseUrl);
 
   final Dio _dio;
 
@@ -20,13 +22,16 @@ class ChessComApiService {
     }
 
     try {
-      final profileResp = await _dio.get<Map<String, dynamic>>('/player/$normalized');
+      final profileResp = await _dio.get<Map<String, dynamic>>(
+        '/player/$normalized',
+      );
       final profileData = profileResp.data ?? {};
 
       PlatformRatings ratings = const PlatformRatings();
       try {
-        final statsResp =
-            await _dio.get<Map<String, dynamic>>('/player/$normalized/stats');
+        final statsResp = await _dio.get<Map<String, dynamic>>(
+          '/player/$normalized/stats',
+        );
         final statsData = statsResp.data ?? {};
         ratings = PlatformRatings(
           bullet: _extractRating(statsData['chess_bullet']),
@@ -54,8 +59,9 @@ class ChessComApiService {
   Future<List<String>> fetchArchiveUrls(String username) async {
     final normalized = username.trim().toLowerCase();
     try {
-      final resp =
-          await _dio.get<Map<String, dynamic>>('/player/$normalized/games/archives');
+      final resp = await _dio.get<Map<String, dynamic>>(
+        '/player/$normalized/games/archives',
+      );
       final archives = resp.data?['archives'] as List<dynamic>? ?? [];
       return archives.cast<String>();
     } on DioException catch (e) {

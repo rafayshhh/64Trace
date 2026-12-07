@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'app/routing/app_router.dart';
 import 'app/theme/app_theme.dart';
 import 'core/constants/app_constants.dart';
@@ -14,9 +15,7 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: [
-        localStorageProvider.overrideWithValue(storage),
-      ],
+      overrides: [localStorageProvider.overrideWithValue(storage)],
       child: const Trace64App(),
     ),
   );

@@ -1,12 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+
 import '../constants/app_constants.dart';
 
 abstract final class DioClientFactory {
   static Dio create({required String baseUrl}) {
-    final headers = <String, dynamic>{
-      'Accept': 'application/json',
-    };
+    final headers = <String, dynamic>{'Accept': 'application/json'};
 
     // Browsers forbid setting custom User-Agent headers via XHR/Fetch.
     if (!kIsWeb) {

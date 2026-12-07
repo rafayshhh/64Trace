@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'app_tokens.dart';
 
 abstract final class AppTheme {
@@ -135,10 +136,7 @@ abstract final class AppTheme {
           color: AppColors.textSecondary,
           height: 1.45,
         ),
-        bodySmall: TextStyle(
-          fontSize: 12,
-          color: AppColors.textMuted,
-        ),
+        bodySmall: TextStyle(fontSize: 12, color: AppColors.textMuted),
       ),
     );
   }

@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../app/theme/app_tokens.dart';
 
 class StatusBadge extends StatelessWidget {
-  const StatusBadge({
-    super.key,
-    required this.label,
-    required this.isActive,
-  });
+  const StatusBadge({super.key, required this.label, required this.isActive});
 
   final String label;
   final bool isActive;
@@ -25,7 +22,9 @@ class StatusBadge extends StatelessWidget {
         color: bgColor,
         borderRadius: BorderRadius.circular(AppRadii.full),
         border: Border.all(
-          color: isActive ? AppColors.accentMuted.withValues(alpha: 0.4) : AppColors.borderSubtle,
+          color: isActive
+              ? AppColors.accentMuted.withValues(alpha: 0.4)
+              : AppColors.borderSubtle,
         ),
       ),
       child: Row(

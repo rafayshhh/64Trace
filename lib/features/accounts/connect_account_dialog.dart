@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../app/theme/app_tokens.dart';
 import '../../data/models/linked_account.dart';
 import 'account_controller.dart';
@@ -19,10 +20,7 @@ Future<void> showConnectAccountDialog(
 }
 
 class _ConnectAccountDialog extends ConsumerStatefulWidget {
-  const _ConnectAccountDialog({
-    required this.platform,
-    this.initialUsername,
-  });
+  const _ConnectAccountDialog({required this.platform, this.initialUsername});
 
   final ChessPlatform platform;
   final String? initialUsername;

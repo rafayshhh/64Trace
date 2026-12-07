@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../app/theme/app_tokens.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/widgets/app_card.dart';
@@ -104,8 +105,7 @@ class OverviewScreen extends ConsumerWidget {
                   child: EmptyStateView(
                     icon: Icons.grid_on_rounded,
                     title: 'Activity graph ready',
-                    description:
-                        'Your GitHub-style chess contribution graph will populate here once game importing is enabled.',
+                    description: 'Your GitHub-style chess contribution graph will populate here once game importing is enabled.',
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
@@ -244,9 +244,8 @@ class _TotalGamesCard extends StatelessWidget {
           ),
           Text(
             '0',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: AppColors.accent,
-                ),
+            style: Theme.of(context).textTheme.headlineMedium
+                ?.copyWith(color: AppColors.accent),
           ),
         ],
       ),

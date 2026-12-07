@@ -5,18 +5,13 @@ enum ChessPlatform {
   lichess;
 
   String get displayName => switch (this) {
-        ChessPlatform.chessCom => 'Chess.com',
-        ChessPlatform.lichess => 'Lichess',
-      };
+    ChessPlatform.chessCom => 'Chess.com',
+    ChessPlatform.lichess => 'Lichess',
+  };
 }
 
 class PlatformRatings {
-  const PlatformRatings({
-    this.bullet,
-    this.blitz,
-    this.rapid,
-    this.classical,
-  });
+  const PlatformRatings({this.bullet, this.blitz, this.rapid, this.classical});
 
   final int? bullet;
   final int? blitz;
@@ -27,11 +22,11 @@ class PlatformRatings {
       bullet != null || blitz != null || rapid != null || classical != null;
 
   Map<String, dynamic> toJson() => {
-        'bullet': bullet,
-        'blitz': blitz,
-        'rapid': rapid,
-        'classical': classical,
-      };
+    'bullet': bullet,
+    'blitz': blitz,
+    'rapid': rapid,
+    'classical': classical,
+  };
 
   factory PlatformRatings.fromJson(Map<String, dynamic> json) {
     return PlatformRatings(
@@ -61,13 +56,13 @@ class LinkedAccount {
   final PlatformRatings ratings;
 
   Map<String, dynamic> toJson() => {
-        'platform': platform.name,
-        'username': username,
-        'connectedAt': connectedAt.toIso8601String(),
-        'avatarUrl': avatarUrl,
-        'title': title,
-        'ratings': ratings.toJson(),
-      };
+    'platform': platform.name,
+    'username': username,
+    'connectedAt': connectedAt.toIso8601String(),
+    'avatarUrl': avatarUrl,
+    'title': title,
+    'ratings': ratings.toJson(),
+  };
 
   String toJsonString() => jsonEncode(toJson());
 

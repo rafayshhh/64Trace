@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../core/constants/app_constants.dart';
 import '../../core/errors/app_failure.dart';
 import '../../core/storage/local_storage_service.dart';
@@ -64,72 +65,74 @@ class AccountsState {
       lichess: clearLichess ? null : (lichess ?? this.lichess),
       isConnectingChessCom: isConnectingChessCom ?? this.isConnectingChessCom,
       isConnectingLichess: isConnectingLichess ?? this.isConnectingLichess,
-      chessComError:
-          clearChessComError ? null : (chessComError ?? this.chessComError),
-      lichessError:
-          clearLichessError ? null : (lichessError ?? this.lichessError),
+      chessComError: clearChessComError
+          ? null
+          : (chessComError ?? this.chessComError),
+      lichessError: clearLichessError
+          ? null
+          : (lichessError ?? this.lichessError),
     );
   }
 }
 
 class AccountsController extends StateNotifier<AccountsState> {
   AccountsController(this._repository)
-      : super(
-          AccountsState(
-            chessCom: _repository.getSavedAccount(ChessPlatform.chessCom),
-            lichess: _repository.getSavedAccount(ChessPlatform.lichess),
-          ),
-        );
+    : super(
+        AccountsState(
+          chessCom: _repository.getSavedAccount(ChessPlatform.chessCom),
+          lichess: _repository.getSavedAccount(ChessPlatform.lichess),
+        ),
+      );
 
   final AccountRepository _repository;
 
   Future<bool> connect(ChessPlatform platform, String username) async {
     state = switch (platform) {
       ChessPlatform.chessCom => state.copyWith(
-          isConnectingChessCom: true,
-          clearChessComError: true,
-        ),
+        isConnectingChessCom: true,
+        clearChessComError: true,
+      ),
       ChessPlatform.lichess => state.copyWith(
-          isConnectingLichess: true,
-          clearLichessError: true,
-        ),
+        isConnectingLichess: true,
+        clearLichessError: true,
+      ),
     };
 
     try {
       final account = await _repository.connectAccount(platform, username);
       state = switch (platform) {
         ChessPlatform.chessCom => state.copyWith(
-            chessCom: account,
-            isConnectingChessCom: false,
-          ),
+          chessCom: account,
+          isConnectingChessCom: false,
+        ),
         ChessPlatform.lichess => state.copyWith(
-            lichess: account,
-            isConnectingLichess: false,
-          ),
+          lichess: account,
+          isConnectingLichess: false,
+        ),
       };
       return true;
     } on AppFailure catch (e) {
       state = switch (platform) {
         ChessPlatform.chessCom => state.copyWith(
-            isConnectingChessCom: false,
-            chessComError: e.message,
-          ),
+          isConnectingChessCom: false,
+          chessComError: e.message,
+        ),
         ChessPlatform.lichess => state.copyWith(
-            isConnectingLichess: false,
-            lichessError: e.message,
-          ),
+          isConnectingLichess: false,
+          lichessError: e.message,
+        ),
       };
       return false;
     } catch (e) {
       state = switch (platform) {
         ChessPlatform.chessCom => state.copyWith(
-            isConnectingChessCom: false,
-            chessComError: 'Unexpected error: $e',
-          ),
+          isConnectingChessCom: false,
+          chessComError: 'Unexpected error: $e',
+        ),
         ChessPlatform.lichess => state.copyWith(
-            isConnectingLichess: false,
-            lichessError: 'Unexpected error: $e',
-          ),
+          isConnectingLichess: false,
+          lichessError: 'Unexpected error: $e',
+        ),
       };
       return false;
     }
@@ -139,13 +142,13 @@ class AccountsController extends StateNotifier<AccountsState> {
     await _repository.disconnectAccount(platform);
     state = switch (platform) {
       ChessPlatform.chessCom => state.copyWith(
-          clearChessCom: true,
-          clearChessComError: true,
-        ),
+        clearChessCom: true,
+        clearChessComError: true,
+      ),
       ChessPlatform.lichess => state.copyWith(
-          clearLichess: true,
-          clearLichessError: true,
-        ),
+        clearLichess: true,
+        clearLichessError: true,
+      ),
     };
   }
 
@@ -157,8 +160,8 @@ class AccountsController extends StateNotifier<AccountsState> {
 
 final accountsControllerProvider =
     StateNotifierProvider<AccountsController, AccountsState>((ref) {
-  return AccountsController(ref.watch(accountRepositoryProvider));
-});
+      return AccountsController(ref.watch(accountRepositoryProvider));
+    });
 
 final themeModeProvider = StateProvider<ThemeMode>((ref) {
   final storage = ref.watch(localStorageProvider);

@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../app/theme/app_tokens.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/empty_state_view.dart';

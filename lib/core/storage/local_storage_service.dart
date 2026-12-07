@@ -1,4 +1,5 @@
 import 'package:hive_ce_flutter/hive_flutter.dart';
+
 import '../constants/app_constants.dart';
 
 /// Manages local-first persistence using Hive CE (IndexedDB on Web, binary files on Android).
@@ -10,13 +11,19 @@ class LocalStorageService {
     await Hive.initFlutter();
     await Hive.openBox<String>(AppConstants.accountsBox);
     await Hive.openBox<String>(AppConstants.settingsBox);
+    await Hive.openBox<String>(AppConstants.gamesBox);
+    await Hive.openBox<String>(AppConstants.importMetaBox);
     _initialized = true;
   }
 
   Box<String> get accountsBox => Hive.box<String>(AppConstants.accountsBox);
   Box<String> get settingsBox => Hive.box<String>(AppConstants.settingsBox);
+  Box<String> get gamesBox => Hive.box<String>(AppConstants.gamesBox);
+  Box<String> get importMetaBox => Hive.box<String>(AppConstants.importMetaBox);
 
   Future<void> clearAll() async {
     await accountsBox.clear();
+    await gamesBox.clear();
+    await importMetaBox.clear();
   }
 }

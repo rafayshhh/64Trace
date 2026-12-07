@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../app/theme/app_tokens.dart';
 
 class EmptyStateView extends StatelessWidget {

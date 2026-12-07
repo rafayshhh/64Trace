@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../app/theme/app_tokens.dart';
 import '../constants/app_constants.dart';
 
@@ -44,10 +45,7 @@ const _destinations = [
 ];
 
 class ResponsiveShell extends StatefulWidget {
-  const ResponsiveShell({
-    super.key,
-    required this.navigationShell,
-  });
+  const ResponsiveShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
@@ -109,7 +107,9 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
               onDestinationSelected: _onSelectIndex,
               indicatorColor: AppColors.accentSubtle,
               selectedIconTheme: const IconThemeData(color: AppColors.accent),
-              unselectedIconTheme: const IconThemeData(color: AppColors.textSecondary),
+              unselectedIconTheme: const IconThemeData(
+                color: AppColors.textSecondary,
+              ),
               selectedLabelTextStyle: const TextStyle(
                 color: AppColors.accent,
                 fontWeight: FontWeight.w600,
@@ -169,7 +169,9 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
                       const SizedBox(width: AppSpacing.lg),
                     ],
                     IconButton(
-                      tooltip: _isSidebarExtended ? 'Collapse sidebar' : 'Expand sidebar',
+                      tooltip: _isSidebarExtended
+                          ? 'Collapse sidebar'
+                          : 'Expand sidebar',
                       icon: Icon(
                         _isSidebarExtended
                             ? Icons.chevron_left_rounded

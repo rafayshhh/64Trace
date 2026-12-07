@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+
 import '../../core/constants/app_constants.dart';
 import '../../core/errors/app_failure.dart';
 import '../../core/network/dio_client.dart';
@@ -8,7 +9,8 @@ import '../models/linked_account.dart';
 /// Uses public endpoints only; no OAuth or credentials required.
 class LichessApiService {
   LichessApiService({Dio? dio})
-      : _dio = dio ?? DioClientFactory.create(baseUrl: AppConstants.lichessBaseUrl);
+    : _dio =
+          dio ?? DioClientFactory.create(baseUrl: AppConstants.lichessBaseUrl);
 
   final Dio _dio;
 
@@ -65,7 +67,9 @@ class LichessApiService {
   Future<List<dynamic>> fetchRatingHistory(String username) async {
     final normalized = username.trim();
     try {
-      final resp = await _dio.get<List<dynamic>>('/user/$normalized/rating-history');
+      final resp = await _dio.get<List<dynamic>>(
+        '/user/$normalized/rating-history',
+      );
       return resp.data ?? [];
     } on DioException catch (e) {
       throw _mapDioError(e, normalized);

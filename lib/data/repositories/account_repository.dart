@@ -9,18 +9,18 @@ class AccountRepository {
     required LocalStorageService storage,
     required ChessComApiService chessComApi,
     required LichessApiService lichessApi,
-  })  : _storage = storage,
-        _chessComApi = chessComApi,
-        _lichessApi = lichessApi;
+  }) : _storage = storage,
+       _chessComApi = chessComApi,
+       _lichessApi = lichessApi;
 
   final LocalStorageService _storage;
   final ChessComApiService _chessComApi;
   final LichessApiService _lichessApi;
 
   String _keyFor(ChessPlatform platform) => switch (platform) {
-        ChessPlatform.chessCom => AppConstants.chessComAccountKey,
-        ChessPlatform.lichess => AppConstants.lichessAccountKey,
-      };
+    ChessPlatform.chessCom => AppConstants.chessComAccountKey,
+    ChessPlatform.lichess => AppConstants.lichessAccountKey,
+  };
 
   LinkedAccount? getSavedAccount(ChessPlatform platform) {
     final raw = _storage.accountsBox.get(_keyFor(platform));

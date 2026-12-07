@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../app/theme/app_tokens.dart';
 
 class AppCard extends StatelessWidget {
@@ -18,9 +19,7 @@ class AppCard extends StatelessWidget {
     final content = Padding(padding: padding, child: child);
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: onTap != null
-          ? InkWell(onTap: onTap, child: content)
-          : content,
+      child: onTap != null ? InkWell(onTap: onTap, child: content) : content,
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../app/theme/app_tokens.dart';
 import '../../core/widgets/app_card.dart';
 
@@ -14,18 +15,90 @@ class _ActivityScreenState extends State<ActivityScreen> {
 
   // Clearly marked sample data for UI development only.
   static const List<int> _sampleWeeks = [
-    0, 1, 2, 0, 3, 4, 1,
-    1, 0, 2, 2, 1, 0, 3,
-    2, 3, 1, 0, 1, 4, 2,
-    0, 1, 1, 2, 3, 2, 1,
-    1, 2, 0, 1, 2, 3, 0,
-    3, 4, 2, 1, 0, 2, 1,
-    2, 1, 3, 2, 1, 0, 2,
-    0, 1, 2, 4, 3, 1, 0,
-    1, 2, 1, 0, 2, 3, 2,
-    2, 0, 1, 2, 1, 4, 3,
-    1, 2, 3, 1, 0, 2, 1,
-    0, 1, 2, 2, 3, 1, 2,
+    0,
+    1,
+    2,
+    0,
+    3,
+    4,
+    1,
+    1,
+    0,
+    2,
+    2,
+    1,
+    0,
+    3,
+    2,
+    3,
+    1,
+    0,
+    1,
+    4,
+    2,
+    0,
+    1,
+    1,
+    2,
+    3,
+    2,
+    1,
+    1,
+    2,
+    0,
+    1,
+    2,
+    3,
+    0,
+    3,
+    4,
+    2,
+    1,
+    0,
+    2,
+    1,
+    2,
+    1,
+    3,
+    2,
+    1,
+    0,
+    2,
+    0,
+    1,
+    2,
+    4,
+    3,
+    1,
+    0,
+    1,
+    2,
+    1,
+    0,
+    2,
+    3,
+    2,
+    2,
+    0,
+    1,
+    2,
+    1,
+    4,
+    3,
+    1,
+    2,
+    3,
+    1,
+    0,
+    2,
+    1,
+    0,
+    1,
+    2,
+    2,
+    3,
+    1,
+    2,
   ];
 
   @override
@@ -53,13 +126,16 @@ class _ActivityScreenState extends State<ActivityScreen> {
               DropdownButton<int>(
                 value: _selectedYear,
                 dropdownColor: AppColors.bgElevated,
-                items: [
-                  DateTime.now().year,
-                  DateTime.now().year - 1,
-                  DateTime.now().year - 2,
-                ]
-                    .map((y) => DropdownMenuItem(value: y, child: Text('$y')))
-                    .toList(),
+                items:
+                    [
+                          DateTime.now().year,
+                          DateTime.now().year - 1,
+                          DateTime.now().year - 2,
+                        ]
+                        .map(
+                          (y) => DropdownMenuItem(value: y, child: Text('$y')),
+                        )
+                        .toList(),
                 onChanged: (value) {
                   if (value != null) {
                     setState(() => _selectedYear = value);
@@ -120,7 +196,8 @@ class _ActivityScreenState extends State<ActivityScreen> {
                         child: Column(
                           children: List.generate(7, (dayIndex) {
                             final level =
-                                _sampleWeeks[(weekIndex * 7 + dayIndex) % _sampleWeeks.length];
+                                _sampleWeeks[(weekIndex * 7 + dayIndex) %
+                                    _sampleWeeks.length];
                             return Container(
                               width: 14,
                               height: 14,
@@ -185,12 +262,12 @@ class _ActivityScreenState extends State<ActivityScreen> {
   }
 
   Color _colorForLevel(int level) => switch (level) {
-        0 => AppColors.bgElevated,
-        1 => AppColors.accent.withValues(alpha: 0.25),
-        2 => AppColors.accent.withValues(alpha: 0.5),
-        3 => AppColors.accent.withValues(alpha: 0.75),
-        _ => AppColors.accent,
-      };
+    0 => AppColors.bgElevated,
+    1 => AppColors.accent.withValues(alpha: 0.25),
+    2 => AppColors.accent.withValues(alpha: 0.5),
+    3 => AppColors.accent.withValues(alpha: 0.75),
+    _ => AppColors.accent,
+  };
 }
 
 class _SummaryStatCard extends StatelessWidget {

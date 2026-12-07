@@ -12,6 +12,8 @@ abstract final class AppConstants {
   // Hive CE Box Names
   static const String accountsBox = 'accounts_box';
   static const String settingsBox = 'settings_box';
+  static const String gamesBox = 'games_box';
+  static const String importMetaBox = 'import_meta_box';
 
   // Storage Keys
   static const String chessComAccountKey = 'chess_com_account';

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../app/theme/app_tokens.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/widgets/app_card.dart';
@@ -75,14 +76,18 @@ class SettingsScreen extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.upload_file_outlined),
                   title: const Text('Export Local Data'),
-                  subtitle: const Text('JSON / PGN archive export (coming soon)'),
+                  subtitle: const Text(
+                    'JSON / PGN archive export (coming soon)',
+                  ),
                   onTap: () => _showComingSoon(context, 'Export Local Data'),
                 ),
                 const Divider(),
                 ListTile(
                   leading: const Icon(Icons.download_outlined),
                   title: const Text('Import Local Backup'),
-                  subtitle: const Text('Restore from local backup (coming soon)'),
+                  subtitle: const Text(
+                    'Restore from local backup (coming soon)',
+                  ),
                   onTap: () => _showComingSoon(context, 'Import Local Backup'),
                 ),
                 const Divider(),
@@ -96,14 +101,32 @@ class SettingsScreen extends ConsumerWidget {
                     'Removes linked usernames and cached data from this device',
                   ),
                   onTap: () async {
+                    final confirmed = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Clear All Local Data?'),
+                        content: const Text(
+                          'This will permanently remove your linked usernames, imported games, and sync metadata from this device.',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(ctx).pop(false),
+                            child: const Text('Cancel'),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.of(ctx).pop(true),
+                            child: const Text('Clear Data'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirmed != true) return;
                     await ref
                         .read(accountsControllerProvider.notifier)
                         .clearAllLocalData();
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Local data cleared.'),
-                        ),
+                        const SnackBar(content: Text('Local data cleared.')),
                       );
                     }
                   },
@@ -144,7 +167,9 @@ class SettingsScreen extends ConsumerWidget {
               children: [
                 const ListTile(
                   leading: Icon(Icons.info_outline_rounded),
-                  title: Text('${AppConstants.appName} by ${AppConstants.brandName}'),
+                  title: Text(
+                    '${AppConstants.appName} by ${AppConstants.brandName}',
+                  ),
                   subtitle: Text(
                     'v${AppConstants.appVersion} • ${AppConstants.tagline}',
                   ),
@@ -169,7 +194,9 @@ class SettingsScreen extends ConsumerWidget {
 
   void _showComingSoon(BuildContext context, String feature) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$feature will be available in a future milestone.')),
+      SnackBar(
+        content: Text('$feature will be available in a future milestone.'),
+      ),
     );
   }
 }
