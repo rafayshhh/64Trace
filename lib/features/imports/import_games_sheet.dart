@@ -18,15 +18,33 @@ Future<void> showImportGamesSheet(BuildContext context) {
   );
 }
 
-class _ImportGamesSheet extends ConsumerWidget {
+class _ImportGamesSheet extends ConsumerStatefulWidget {
   const _ImportGamesSheet();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ImportGamesSheet> createState() => _ImportGamesSheetState();
+}
+
+class _ImportGamesSheetState extends ConsumerState<_ImportGamesSheet> {
+  String _scope = 'recent';
+
+  @override
+  Widget build(BuildContext context) {
     final accounts = ref.watch(accountsControllerProvider);
     final importState = ref.watch(importControllerProvider);
     final controller = ref.read(importControllerProvider.notifier);
     final theme = Theme.of(context);
+
+    final maxArchives = switch (_scope) {
+      'year' => 12,
+      'full' => 999,
+      _ => 2,
+    };
+    final maxLichess = switch (_scope) {
+      'year' => 300,
+      'full' => 1000,
+      _ => 50,
+    };
 
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xl),
