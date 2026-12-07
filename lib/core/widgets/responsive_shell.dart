@@ -128,20 +128,13 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: AppColors.accentSubtle,
-                        borderRadius: BorderRadius.circular(AppRadii.sm),
-                        border: Border.all(
-                          color: AppColors.accentMuted.withValues(alpha: 0.4),
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.grid_view_rounded,
-                        size: 18,
-                        color: AppColors.accent,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadii.sm),
+                      child: Image.asset(
+                        'assets/branding/64trace-logo.png',
+                        width: 32,
+                        height: 32,
+                        fit: BoxFit.contain,
                       ),
                     ),
                     if (_isSidebarExtended) ...[

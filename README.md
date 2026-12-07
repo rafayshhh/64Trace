@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/branding/64trace-logo.png" alt="64Trace Logo" width="120" />
+</p>
+
 # 64Trace
 
 **Every game leaves a trace.**  
