@@ -42,7 +42,8 @@ class ChessGame {
   final DateTime importedAtUtc;
   final GameMetadata metadata;
 
-  /// Deterministic local ID for deduplication across refreshes.
+  /// Deterministic local ID for deduplication across refreshes and restarts.
+  /// Uses FNV-1a 64-bit hashing when no external ID is available.
   static String buildDeterministicId({
     required ChessPlatform platform,
     String? externalId,
@@ -58,8 +59,18 @@ class ChessGame {
     final ts = playedAtUtc?.toUtc().millisecondsSinceEpoch ?? 0;
     final tc = timeControl ?? '';
     final fingerprint =
-        '${platform.name}|${whiteUsername.toLowerCase()}|${blackUsername.toLowerCase()}|$ts|$tc|${pgn.length}';
-    return '${platform.name}:fp_${fingerprint.hashCode.toUnsigned(32)}';
+        '${platform.name}|${whiteUsername.toLowerCase()}|${blackUsername.toLowerCase()}|$ts|$tc|${pgn.length}|${pgn.hashCode}';
+    return '${platform.name}:fp_${_fnv1a64Hex(fingerprint)}';
+  }
+
+  static String _fnv1a64Hex(String input) {
+    var hash = 0xcbf29ce484222325;
+    const prime = 0x100000001b3;
+    for (final unit in input.codeUnits) {
+      hash ^= unit;
+      hash = (hash * prime) & 0xFFFFFFFFFFFFFFFF;
+    }
+    return hash.toRadixString(16).padLeft(16, '0');
   }
 
   Map<String, dynamic> toJson() => {

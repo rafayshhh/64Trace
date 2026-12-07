@@ -1,5 +1,6 @@
 import '../../core/storage/local_storage_service.dart';
 import '../models/chess_game.dart';
+import '../models/import_metadata.dart';
 import '../models/linked_account.dart';
 
 class SaveGamesResult {
