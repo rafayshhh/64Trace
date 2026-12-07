@@ -1,0 +1,64 @@
+# 64Trace
+
+**Every game leaves a trace.**  
+A free, open-source, local-first chess activity tracker and game analytics application by **KreateKode**.
+
+---
+
+## Core Principles
+- **100% Free & Open Source** — No ads, no subscriptions.
+- **Local-First** — No mandatory accounts, no app-owned cloud database. All personal chess data stays on your device.
+- **Public APIs Only** — Connects to public Chess.com and Lichess usernames without OAuth, passwords, or platform credentials.
+- **Platform Separation** — Chess.com and Lichess ratings are never combined into a single pool.
+
+## Technology Stack
+- **Flutter** (stable, Android & Web)
+- **Riverpod** (`flutter_riverpod`) for state management
+- **GoRouter** (`go_router`) for declarative navigation
+- **Dio** (`dio`) for HTTP requests
+- **Hive CE** (`hive_ce`, `hive_ce_flutter`) for local persistence (IndexedDB on Web, binary files on Android)
+- **fl_chart** for rating progression charts
+- **dartchess** for chess logic and PGN parsing
+
+## Architecture
+```text
+Public Chess APIs ──▶ Platform API Services (Dio) ──▶ Repositories ──▶ Local Storage (Hive CE)
+                                                           │
+                                                           ▼
+                                              Riverpod Providers (State)
+                                                           │
+                                                           ▼
+                                              Presentation Layer (UI)
+```
+
+## Development Setup
+1. Ensure Flutter (stable) is installed:
+   ```bash
+   flutter --version
+   ```
+2. Install dependencies:
+   ```bash
+   flutter pub get
+   ```
+3. Run static analysis and tests:
+   ```bash
+   flutter analyze
+   flutter test
+   ```
+4. Run on Web or Android:
+   ```bash
+   flutter run -d chrome
+   flutter run -d android
+   ```
+
+## Browser CORS Note
+Both Chess.com (`api.chess.com/pub`) and Lichess (`lichess.org/api`) public endpoints are used directly. If a browser environment blocks specific cross-origin requests or custom `User-Agent` headers (browsers forbid setting `User-Agent` via XHR/Fetch), a minimal stateless CORS proxy (storing zero personal data) can be configured in `DioClientFactory` for Web builds.
+
+## Milestone 1 Status
+- [x] Flutter project initialized for Android & Web
+- [x] Dark-first Material 3 design system & tokens
+- [x] Responsive navigation shell (Bottom bar on mobile, collapsible sidebar on desktop/web)
+- [x] 5 main screens: Overview, Activity (sample data clearly labeled), Games, Ratings, Settings
+- [x] Chess.com & Lichess public profile validation & local persistence
+- [ ] Full game importing & PGN archive sync (Milestone 2)
+- [ ] Local Stockfish analysis (Future)
