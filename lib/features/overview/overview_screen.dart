@@ -9,6 +9,7 @@ import '../../core/widgets/status_badge.dart';
 import '../../data/models/linked_account.dart';
 import '../accounts/account_controller.dart';
 import '../accounts/connect_account_dialog.dart';
+import '../imports/import_controller.dart';
 
 class OverviewScreen extends ConsumerWidget {
   const OverviewScreen({super.key});
@@ -16,6 +17,7 @@ class OverviewScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accounts = ref.watch(accountsControllerProvider);
+    final games = ref.watch(gamesListProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -102,7 +104,10 @@ class OverviewScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.lg),
 
                 // Summary Metrics Row
-                _TotalGamesCard(hasAccounts: accounts.hasAnyConnected),
+                _TotalGamesCard(
+                  hasAccounts: accounts.hasAnyConnected,
+                  totalGames: games.length,
+                ),
                 const SizedBox(height: AppSpacing.xl),
 
                 // Current Ratings (Separated by Platform)
