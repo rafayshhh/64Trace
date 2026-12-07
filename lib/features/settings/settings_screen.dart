@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_tokens.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/widgets/app_card.dart';
 import '../../data/models/linked_account.dart';
+import '../../data/services/backup_service.dart';
 import '../accounts/account_controller.dart';
 import '../accounts/connect_account_dialog.dart';
+import '../imports/import_controller.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -75,20 +78,56 @@ class SettingsScreen extends ConsumerWidget {
               children: [
                 ListTile(
                   leading: const Icon(Icons.upload_file_outlined),
-                  title: const Text('Export Local Data'),
+                  title: const Text('Export Local Data (JSON)'),
                   subtitle: const Text(
-                    'JSON / PGN archive export (coming soon)',
+                    'Copy portable JSON backup to clipboard',
                   ),
-                  onTap: () => _showComingSoon(context, 'Export Local Data'),
+                  onTap: () async {
+                    final service = BackupService(
+                      storage: ref.read(localStorageProvider),
+                      gameRepository: ref.read(gameRepositoryProvider),
+                    );
+                    final json = service.exportJsonBackup();
+                    await Clipboard.setData(ClipboardData(text: json));
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('JSON backup copied to clipboard.'),
+                        ),
+                      );
+                    }
+                  },
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.text_snippet_outlined),
+                  title: const Text('Export Games (PGN)'),
+                  subtitle: const Text('Copy all imported games as PGN'),
+                  onTap: () async {
+                    final games = ref.read(gamesListProvider);
+                    if (games.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('No games to export.')),
+                      );
+                      return;
+                    }
+                    final pgn = games.map((g) => g.pgn.trim()).join('\n\n');
+                    await Clipboard.setData(ClipboardData(text: pgn));
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Copied ${games.length} games as PGN.'),
+                        ),
+                      );
+                    }
+                  },
                 ),
                 const Divider(),
                 ListTile(
                   leading: const Icon(Icons.download_outlined),
                   title: const Text('Import Local Backup'),
-                  subtitle: const Text(
-                    'Restore from local backup (coming soon)',
-                  ),
-                  onTap: () => _showComingSoon(context, 'Import Local Backup'),
+                  subtitle: const Text('Restore & merge or replace from JSON'),
+                  onTap: () => _showRestoreDialog(context, ref),
                 ),
                 const Divider(),
                 ListTile(
@@ -165,12 +204,20 @@ class SettingsScreen extends ConsumerWidget {
             padding: EdgeInsets.zero,
             child: Column(
               children: [
-                const ListTile(
-                  leading: Icon(Icons.info_outline_rounded),
-                  title: Text(
+                ListTile(
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
+                    child: Image.asset(
+                      'assets/branding/64trace-logo.png',
+                      width: 32,
+                      height: 32,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                  title: const Text(
                     '${AppConstants.appName} by ${AppConstants.brandName}',
                   ),
-                  subtitle: Text(
+                  subtitle: const Text(
                     'v${AppConstants.appVersion} • ${AppConstants.tagline}',
                   ),
                 ),
@@ -192,12 +239,87 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  void _showComingSoon(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$feature will be available in a future milestone.'),
+  Future<void> _showRestoreDialog(BuildContext context, WidgetRef ref) async {
+    final controller = TextEditingController();
+    var replaceExisting = false;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Restore JSON Backup'),
+          content: SizedBox(
+            width: 420,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: controller,
+                  maxLines: 6,
+                  decoration: const InputDecoration(
+                    hintText: 'Paste exported 64Trace JSON backup...',
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: replaceExisting,
+                  onChanged: (v) =>
+                      setDialogState(() => replaceExisting = v ?? false),
+                  title: const Text('Replace existing local data'),
+                  subtitle: const Text(
+                    'Unchecked merges and deduplicates safely.',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                try {
+                  final service = BackupService(
+                    storage: ref.read(localStorageProvider),
+                    gameRepository: ref.read(gameRepositoryProvider),
+                  );
+                  if (replaceExisting) {
+                    await ref
+                        .read(accountsControllerProvider.notifier)
+                        .clearAllLocalData();
+                  }
+                  final res = await service.restoreJsonBackup(controller.text);
+                  ref.invalidate(gamesListProvider);
+                  if (ctx.mounted) Navigator.of(ctx).pop();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Restored ${res.restoredGames} games '
+                          '(${res.skippedDuplicates} duplicates skipped).',
+                        ),
+                      ),
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Invalid backup: $e')),
+                    );
+                  }
+                }
+              },
+              child: Text(
+                replaceExisting ? 'Replace & Restore' : 'Merge & Restore',
+              ),
+            ),
+          ],
+        ),
       ),
     );
+    controller.dispose();
   }
 }
 

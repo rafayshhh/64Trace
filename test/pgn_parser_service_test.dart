@@ -71,4 +71,21 @@ void main() {
       TimeControlCategory.correspondence,
     );
   });
+
+  test('rejects invalid calendar dates like Feb 31 without rolling over', () {
+    const invalidDatePgn = '''
+[UTCDate "2026.02.31"]
+[White "A"]
+[Black "B"]
+[Result "1-0"]
+
+1. e4 e5 1-0
+''';
+    final outcome = parser.parseMultiGamePgn(
+      rawPgn: invalidDatePgn,
+      platform: ChessPlatform.chessCom,
+    );
+    expect(outcome.games, hasLength(1));
+    expect(outcome.games.first.playedAtUtc, isNull);
+  });
 }

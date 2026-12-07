@@ -73,6 +73,16 @@ class _ImportGamesSheetState extends ConsumerState<_ImportGamesSheet> {
               child: const Text('Cancel Import'),
             ),
           ] else ...[
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'recent', label: Text('Recent')),
+                ButtonSegment(value: 'year', label: Text('Last Year')),
+                ButtonSegment(value: 'full', label: Text('Full Archive')),
+              ],
+              selected: {_scope},
+              onSelectionChanged: (v) => setState(() => _scope = v.first),
+            ),
+            const SizedBox(height: AppSpacing.md),
             Wrap(
               spacing: AppSpacing.md,
               runSpacing: AppSpacing.sm,
@@ -82,6 +92,7 @@ class _ImportGamesSheetState extends ConsumerState<_ImportGamesSheet> {
                       ? null
                       : () => controller.importRecentGames(
                           ChessPlatform.chessCom,
+                          maxArchives: maxArchives,
                         ),
                   icon: const Icon(Icons.shield_outlined, size: 18),
                   label: Text(
@@ -93,8 +104,10 @@ class _ImportGamesSheetState extends ConsumerState<_ImportGamesSheet> {
                 FilledButton.icon(
                   onPressed: accounts.lichess == null
                       ? null
-                      : () =>
-                            controller.importRecentGames(ChessPlatform.lichess),
+                      : () => controller.importRecentGames(
+                          ChessPlatform.lichess,
+                          maxLichessGames: maxLichess,
+                        ),
                   icon: const Icon(Icons.bolt_rounded, size: 18),
                   label: Text(
                     accounts.lichess == null

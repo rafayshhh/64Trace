@@ -138,13 +138,25 @@ class PgnParserService {
     final month = int.tryParse(dateParts[1]);
     final day = int.tryParse(dateParts[2]);
     if (year == null || month == null || day == null) return null;
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
 
     final timeStr = headers['UTCTime'] ?? headers['Time'] ?? '00:00:00';
     final timeParts = timeStr.split(':');
     final hour = timeParts.isNotEmpty ? (int.tryParse(timeParts[0]) ?? 0) : 0;
     final minute = timeParts.length > 1 ? (int.tryParse(timeParts[1]) ?? 0) : 0;
     final second = timeParts.length > 2 ? (int.tryParse(timeParts[2]) ?? 0) : 0;
+    if (hour < 0 ||
+        hour > 23 ||
+        minute < 0 ||
+        minute > 59 ||
+        second < 0 ||
+        second > 59) {
+      return null;
+    }
 
-    return DateTime.utc(year, month, day, hour, minute, second);
+    final dt = DateTime.utc(year, month, day, hour, minute, second);
+    // Reject calendar rollovers such as 2026.02.31 -> 2026-03-03.
+    if (dt.year != year || dt.month != month || dt.day != day) return null;
+    return dt;
   }
 }

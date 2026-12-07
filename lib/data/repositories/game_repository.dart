@@ -41,22 +41,41 @@ class GameRepository {
     return getAllGames().where((g) => g.platform == platform).length;
   }
 
-  /// Saves games using deterministic IDs. Never duplicates existing games.
+  /// Saves games in a single batch using deterministic IDs. Never duplicates existing games.
   Future<SaveGamesResult> saveGames(List<ChessGame> incoming) async {
     var inserted = 0;
     var skipped = 0;
     final box = _storage.gamesBox;
+    final batch = <String, String>{};
 
     for (final game in incoming) {
-      if (box.containsKey(game.id)) {
+      if (box.containsKey(game.id) || batch.containsKey(game.id)) {
         skipped++;
         continue;
       }
-      await box.put(game.id, game.toJsonString());
+      batch[game.id] = game.toJsonString();
       inserted++;
     }
 
+    if (batch.isNotEmpty) {
+      await box.putAll(batch);
+    }
+
     return SaveGamesResult(insertedCount: inserted, skippedDuplicates: skipped);
+  }
+
+  ImportMetadata? getImportMetadata(ChessPlatform platform) {
+    final raw = _storage.importMetaBox.get(platform.name);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return ImportMetadata.fromJsonString(raw);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveImportMetadata(ImportMetadata meta) async {
+    await _storage.importMetaBox.put(meta.platform.name, meta.toJsonString());
   }
 
   Future<void> deleteGame(String id) async {

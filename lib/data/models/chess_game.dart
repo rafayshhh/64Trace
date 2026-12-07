@@ -43,7 +43,7 @@ class ChessGame {
   final GameMetadata metadata;
 
   /// Deterministic local ID for deduplication across refreshes and restarts.
-  /// Uses FNV-1a 64-bit hashing when no external ID is available.
+  /// Uses FNV-1a 64-bit hashing via [BigInt] for identical results on Android & Web.
   static String buildDeterministicId({
     required ChessPlatform platform,
     String? externalId,
@@ -58,17 +58,19 @@ class ChessGame {
     }
     final ts = playedAtUtc?.toUtc().millisecondsSinceEpoch ?? 0;
     final tc = timeControl ?? '';
+    final normalizedPgn = pgn.trim();
     final fingerprint =
-        '${platform.name}|${whiteUsername.toLowerCase()}|${blackUsername.toLowerCase()}|$ts|$tc|${pgn.length}|${pgn.hashCode}';
+        '${platform.name}|${whiteUsername.toLowerCase()}|${blackUsername.toLowerCase()}|$ts|$tc|$normalizedPgn';
     return '${platform.name}:fp_${_fnv1a64Hex(fingerprint)}';
   }
 
   static String _fnv1a64Hex(String input) {
-    var hash = 0xcbf29ce484222325;
-    const prime = 0x100000001b3;
+    var hash = BigInt.parse('cbf29ce484222325', radix: 16);
+    final prime = BigInt.parse('100000001b3', radix: 16);
+    final mask = BigInt.parse('ffffffffffffffff', radix: 16);
     for (final unit in input.codeUnits) {
-      hash ^= unit;
-      hash = (hash * prime) & 0xFFFFFFFFFFFFFFFF;
+      hash = (hash ^ BigInt.from(unit)) & mask;
+      hash = (hash * prime) & mask;
     }
     return hash.toRadixString(16).padLeft(16, '0');
   }

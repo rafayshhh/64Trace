@@ -23,6 +23,40 @@ void main() {
     expect(id1, equals(id2));
   });
 
+  test(
+    'fallback FNV-1a IDs are deterministic and distinguish different games',
+    () {
+      final a = ChessGame.buildDeterministicId(
+        platform: ChessPlatform.chessCom,
+        whiteUsername: 'alice',
+        blackUsername: 'bob',
+        playedAtUtc: DateTime.utc(2026, 5, 1),
+        timeControl: '180+0',
+        pgn: '1. e4 e5 1-0',
+      );
+      final aAgain = ChessGame.buildDeterministicId(
+        platform: ChessPlatform.chessCom,
+        whiteUsername: 'Alice',
+        blackUsername: 'BOB',
+        playedAtUtc: DateTime.utc(2026, 5, 1),
+        timeControl: '180+0',
+        pgn: '  1. e4 e5 1-0  ',
+      );
+      final b = ChessGame.buildDeterministicId(
+        platform: ChessPlatform.chessCom,
+        whiteUsername: 'alice',
+        blackUsername: 'bob',
+        playedAtUtc: DateTime.utc(2026, 5, 1),
+        timeControl: '180+0',
+        pgn: '1. d4 d5 0-1',
+      );
+
+      expect(a, startsWith('chessCom:fp_'));
+      expect(a, equals(aAgain));
+      expect(a, isNot(equals(b)));
+    },
+  );
+
   test('ChessGame serializes and deserializes cleanly', () {
     final game = ChessGame(
       id: 'chessCom:12345',

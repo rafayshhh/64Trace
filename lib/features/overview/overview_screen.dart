@@ -128,42 +128,90 @@ class OverviewScreen extends ConsumerWidget {
                   ],
                 ],
 
-                // Activity Graph Placeholder
+                // Activity Summary
                 Text('Chess Activity', style: theme.textTheme.titleLarge),
                 const SizedBox(height: AppSpacing.md),
-                const AppCard(
-                  child: EmptyStateView(
-                    icon: Icons.grid_on_rounded,
-                    title: 'Activity graph ready',
-                    description: 'Your GitHub-style chess contribution graph will populate here once game importing is enabled.',
-                  ),
-                ),
+                _ActivitySummaryCard(games: games),
                 const SizedBox(height: AppSpacing.xl),
 
-                // Recent Games Placeholder
+                // Recent Games
                 Text('Recent Games', style: theme.textTheme.titleLarge),
                 const SizedBox(height: AppSpacing.md),
-                AppCard(
-                  child: EmptyStateView(
-                    icon: Icons.history_rounded,
-                    title: accounts.hasAnyConnected
-                        ? 'No games imported yet'
-                        : 'Connect an account to get started',
-                    description: accounts.hasAnyConnected
-                        ? 'Game importing will be added in the next milestone. Your linked profiles are saved locally.'
-                        : 'Link your public Chess.com or Lichess username to prepare your local chess archive.',
-                    action: accounts.hasAnyConnected
-                        ? null
-                        : FilledButton.icon(
-                            onPressed: () => showConnectAccountDialog(
-                              context,
-                              platform: ChessPlatform.chessCom,
+                if (games.isEmpty)
+                  AppCard(
+                    child: EmptyStateView(
+                      icon: Icons.history_rounded,
+                      title: accounts.hasAnyConnected
+                          ? 'No games imported yet'
+                          : 'Connect an account to get started',
+                      description: accounts.hasAnyConnected
+                          ? 'Import your recent games to populate your local chess archive.'
+                          : 'Link your public Chess.com or Lichess username to prepare your local chess archive.',
+                      action: FilledButton.icon(
+                        onPressed: () => accounts.hasAnyConnected
+                            ? showImportGamesSheet(context)
+                            : showConnectAccountDialog(
+                                context,
+                                platform: ChessPlatform.chessCom,
+                              ),
+                        icon: Icon(
+                          accounts.hasAnyConnected
+                              ? Icons.download_rounded
+                              : Icons.link_rounded,
+                          size: 18,
+                        ),
+                        label: Text(
+                          accounts.hasAnyConnected
+                              ? 'Import Games'
+                              : 'Connect Chess.com',
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  Column(
+                    children: games
+                        .take(5)
+                        .map(
+                          (g) => Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.sm,
                             ),
-                            icon: const Icon(Icons.link_rounded, size: 18),
-                            label: const Text('Connect Chess.com'),
+                            child: AppCard(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => GameDetailScreen(game: g),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    g.platform == ChessPlatform.chessCom
+                                        ? Icons.shield_outlined
+                                        : Icons.bolt_rounded,
+                                    color: AppColors.accent,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: AppSpacing.md),
+                                  Expanded(
+                                    child: Text(
+                                      '${g.white.username} vs ${g.black.username}',
+                                      style: theme.textTheme.titleMedium,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  Text(
+                                    g.result.pgnNotation,
+                                    style: theme.textTheme.bodyMedium,
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
+                        )
+                        .toList(),
                   ),
-                ),
               ]),
             ),
           ),
@@ -309,9 +357,10 @@ class _PlatformStatusCard extends StatelessWidget {
 }
 
 class _TotalGamesCard extends StatelessWidget {
-  const _TotalGamesCard({required this.hasAccounts});
+  const _TotalGamesCard({required this.hasAccounts, required this.totalGames});
 
   final bool hasAccounts;
+  final int totalGames;
 
   @override
   Widget build(BuildContext context) {
@@ -338,7 +387,7 @@ class _TotalGamesCard extends StatelessWidget {
             ),
           ),
           Text(
-            '0',
+            '$totalGames',
             style: Theme.of(context).textTheme.headlineMedium
                 ?.copyWith(color: AppColors.accent),
           ),

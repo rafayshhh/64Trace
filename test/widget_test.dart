@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:trace64/data/models/linked_account.dart';
 import 'package:trace64/features/accounts/account_controller.dart';
+import 'package:trace64/features/imports/import_controller.dart';
 import 'package:trace64/main.dart';
 
 void main() {
@@ -15,6 +17,7 @@ void main() {
           accountsControllerProvider.overrideWith(
             (ref) => _FakeAccountsController(),
           ),
+          gamesListProvider.overrideWithValue(const []),
         ],
         child: const Trace64App(),
       ),
@@ -44,8 +47,8 @@ class _FakeAccountsController extends StateNotifier<AccountsState>
   }
 
   @override
-  Future<bool> connect(platform, String username) async => true;
+  Future<bool> connect(ChessPlatform platform, String username) async => true;
 
   @override
-  Future<void> disconnect(platform) async {}
+  Future<void> disconnect(ChessPlatform platform) async {}
 }

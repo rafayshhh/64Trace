@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/errors/app_failure.dart';
 import '../../data/models/chess_game.dart';
+import '../../data/models/import_metadata.dart';
 import '../../data/models/linked_account.dart';
 import '../../data/repositories/game_repository.dart';
 import '../../data/services/pgn_parser_service.dart';
@@ -93,6 +94,8 @@ class ImportController extends StateNotifier<ImportState> {
     int maxArchives = 2,
     int maxLichessGames = 50,
   }) async {
+    if (state.isRunning) return;
+
     final accounts = _ref.read(accountsControllerProvider);
     final account = platform == ChessPlatform.chessCom
         ? accounts.chessCom
@@ -166,6 +169,14 @@ class ImportController extends StateNotifier<ImportState> {
         }
 
         if (!(_cancelToken?.isCancelled ?? false)) {
+          await repo.saveImportMetadata(
+            ImportMetadata(
+              platform: ChessPlatform.chessCom,
+              username: account.username,
+              lastSyncUtc: DateTime.now().toUtc(),
+              lastArchiveUrl: recentArchives.first,
+            ),
+          );
           state = state.copyWith(
             status: ImportStatus.completed,
             statusMessage: 'Chess.com import complete.',
@@ -178,12 +189,22 @@ class ImportController extends StateNotifier<ImportState> {
           max: maxLichessGames,
           cancelToken: _cancelToken,
         );
+        if (_cancelToken?.isCancelled ?? false) return;
+
         final parsed = parser.parseMultiGamePgn(
           rawPgn: rawPgn,
           platform: ChessPlatform.lichess,
           linkedUsername: account.username,
         );
         final saved = await repo.saveGames(parsed.games);
+
+        await repo.saveImportMetadata(
+          ImportMetadata(
+            platform: ChessPlatform.lichess,
+            username: account.username,
+            lastSyncUtc: DateTime.now().toUtc(),
+          ),
+        );
 
         state = state.copyWith(
           status: ImportStatus.completed,
