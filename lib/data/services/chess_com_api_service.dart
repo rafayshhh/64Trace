@@ -55,12 +55,16 @@ class ChessComApiService {
     }
   }
 
-  /// Discovers monthly game archive URLs for future game importing.
-  Future<List<String>> fetchArchiveUrls(String username) async {
+  /// Discovers monthly game archive URLs (chronological order) for controlled importing.
+  Future<List<String>> fetchArchiveUrls(
+    String username, {
+    CancelToken? cancelToken,
+  }) async {
     final normalized = username.trim().toLowerCase();
     try {
       final resp = await _dio.get<Map<String, dynamic>>(
         '/player/$normalized/games/archives',
+        cancelToken: cancelToken,
       );
       final archives = resp.data?['archives'] as List<dynamic>? ?? [];
       return archives.cast<String>();
@@ -70,10 +74,14 @@ class ChessComApiService {
   }
 
   /// Retrieves raw PGN text for a specific monthly archive URL.
-  Future<String> fetchMonthlyPgn(String archiveUrl) async {
+  Future<String> fetchMonthlyPgn(
+    String archiveUrl, {
+    CancelToken? cancelToken,
+  }) async {
     try {
       final resp = await _dio.get<String>(
         '$archiveUrl/pgn',
+        cancelToken: cancelToken,
         options: Options(responseType: ResponseType.plain),
       );
       return resp.data ?? '';

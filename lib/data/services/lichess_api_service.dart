@@ -45,15 +45,30 @@ class LichessApiService {
     }
   }
 
-  /// Exports public games in NDJSON or PGN format for future importing.
-  Future<String> exportPublicGames(String username, {int max = 20}) async {
+  /// Exports public games in PGN format for controlled local importing.
+  Future<String> exportPublicGames(
+    String username, {
+    int max = 50,
+    int? sinceMs,
+    int? untilMs,
+    CancelToken? cancelToken,
+  }) async {
     final normalized = username.trim();
     try {
+      final query = <String, dynamic>{
+        'max': max,
+        'opening': true,
+        'pgnInJson': false,
+      };
+      if (sinceMs != null) query['since'] = sinceMs;
+      if (untilMs != null) query['until'] = untilMs;
+
       final resp = await _dio.get<String>(
         '/games/user/$normalized',
-        queryParameters: {'max': max, 'pgnInJson': true},
+        queryParameters: query,
+        cancelToken: cancelToken,
         options: Options(
-          headers: {'Accept': 'application/x-ndjson'},
+          headers: {'Accept': 'application/x-chess-pgn'},
           responseType: ResponseType.plain,
         ),
       );
