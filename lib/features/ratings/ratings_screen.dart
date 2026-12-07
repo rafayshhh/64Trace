@@ -1,4 +1,3 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -137,44 +136,12 @@ class _PlatformRatingsSection extends StatelessWidget {
               }).toList(),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text(
-              'Rating Progression (Placeholder)',
-              style: theme.textTheme.titleMedium,
-            ),
+            Text('Rating History', style: theme.textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
-            SizedBox(
-              height: 160,
-              child: LineChart(
-                LineChartData(
-                  gridData: FlGridData(
-                    show: true,
-                    drawVerticalLine: false,
-                    getDrawingHorizontalLine: (_) => const FlLine(
-                      color: AppColors.borderSubtle,
-                      strokeWidth: 1,
-                    ),
-                  ),
-                  titlesData: const FlTitlesData(show: false),
-                  borderData: FlBorderData(
-                    show: true,
-                    border: Border.all(color: AppColors.borderSubtle),
-                  ),
-                  lineBarsData: [
-                    LineChartBarData(
-                      spots: const [
-                        FlSpot(0, 1200),
-                        FlSpot(1, 1215),
-                        FlSpot(2, 1205),
-                        FlSpot(3, 1230),
-                      ],
-                      isCurved: true,
-                      color: AppColors.accent.withValues(alpha: 0.4),
-                      barWidth: 2,
-                      dotData: const FlDotData(show: false),
-                    ),
-                  ],
-                ),
-              ),
+            const EmptyStateView(
+              icon: Icons.timeline_rounded,
+              title: 'No historical rating series cached yet',
+              description: '64Trace never fabricates rating charts. Historical rating series will appear here once synced from the platform.',
             ),
           ],
         ],

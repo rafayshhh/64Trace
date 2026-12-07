@@ -9,6 +9,7 @@ import '../../data/models/game_result.dart';
 import '../../data/models/linked_account.dart';
 import '../imports/import_controller.dart';
 import '../imports/import_games_sheet.dart';
+import 'game_detail_screen.dart';
 
 class GamesScreen extends ConsumerStatefulWidget {
   const GamesScreen({super.key});
@@ -214,6 +215,9 @@ class _GameCard extends StatelessWidget {
 
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.md),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => GameDetailScreen(game: game)),
+      ),
       child: Row(
         children: [
           Icon(
