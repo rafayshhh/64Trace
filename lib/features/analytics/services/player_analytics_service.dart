@@ -42,8 +42,8 @@ class PlayerAnalyticsService {
       if (platformReq != null && g.platform != platformReq) continue;
 
       if (cutoff != null) {
-        final ts = (g.playedAtUtc ?? g.importedAtUtc).toUtc();
-        if (ts.isBefore(cutoff)) continue;
+        final ts = g.playedAtUtc?.toUtc();
+        if (ts == null || ts.isBefore(cutoff)) continue;
       }
 
       if (filter.timeControl != null &&

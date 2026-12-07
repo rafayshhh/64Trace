@@ -28,11 +28,14 @@ class TrainingPositionExtractor {
     final extracted = <TrainingPosition>[];
 
     for (final game in games) {
+      // Exclude games with ambiguous ownership so opponent moves are never
+      // attributed to the user.
+      if (game.playerColor == null) continue;
       final analysis = analysisLookup(game.id);
       if (analysis == null || analysis.moves.isEmpty) continue;
 
       for (final move in analysis.moves) {
-        if (game.playerColor != null && move.side != game.playerColor) {
+        if (move.side != game.playerColor) {
           continue;
         }
         if (!_isEligibleClassification(move)) continue;

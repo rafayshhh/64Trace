@@ -81,6 +81,15 @@ class OverviewScreen extends ConsumerWidget {
                                 ),
                                 label: const Text('Yearly Recap'),
                               ),
+                              OutlinedButton.icon(
+                                onPressed: () =>
+                                    context.push(AppRoutes.explorer),
+                                icon: const Icon(
+                                  Icons.person_search_outlined,
+                                  size: 18,
+                                ),
+                                label: const Text('Player Explorer'),
+                              ),
                             ],
                           ),
                         ],

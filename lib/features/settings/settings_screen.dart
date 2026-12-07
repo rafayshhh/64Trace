@@ -1,7 +1,9 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/routing/app_router.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/widgets/app_card.dart';
@@ -180,19 +182,36 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           AppCard(
             padding: EdgeInsets.zero,
-            child: SwitchListTile(
-              secondary: const Icon(Icons.dark_mode_outlined),
-              title: const Text('Dark Theme'),
-              subtitle: const Text('Recommended for 64Trace'),
-              value: themeMode == ThemeMode.dark,
-              onChanged: (isDark) {
-                final next = isDark ? ThemeMode.dark : ThemeMode.light;
-                ref.read(themeModeProvider.notifier).state = next;
-                ref
-                    .read(localStorageProvider)
-                    .settingsBox
-                    .put(AppConstants.themeModeKey, isDark ? 'dark' : 'light');
-              },
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.dark_mode_outlined),
+                  title: const Text('Dark Theme'),
+                  subtitle: const Text('Recommended for 64Trace'),
+                  value: themeMode == ThemeMode.dark,
+                  onChanged: (isDark) {
+                    final next = isDark ? ThemeMode.dark : ThemeMode.light;
+                    ref.read(themeModeProvider.notifier).state = next;
+                    ref
+                        .read(localStorageProvider)
+                        .settingsBox
+                        .put(
+                          AppConstants.themeModeKey,
+                          isDark ? 'dark' : 'light',
+                        );
+                  },
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.palette_outlined),
+                  title: const Text('Board & Piece Themes'),
+                  subtitle: const Text(
+                    'Customize board colors, coordinates, and piece style',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(AppRoutes.themes),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: AppSpacing.xl),

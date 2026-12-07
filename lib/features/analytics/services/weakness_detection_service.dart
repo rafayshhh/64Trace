@@ -115,7 +115,7 @@ class WeaknessDetectionService {
       final worst = weakOpenings.first;
       insights.add(
         WeaknessInsight(
-          id: 'weak_opening_${worst.normalizedName.hashCode}',
+          id: 'weak_opening_${_fnv1a64Hex(worst.normalizedName)}',
           title: 'Low Win Rate in ${worst.normalizedName}',
           summary:
               '${(worst.winRate * 100).round()}% win rate across ${worst.gamesCount} games.',
@@ -178,5 +178,16 @@ class WeaknessDetectionService {
     } catch (_) {
       return false;
     }
+  }
+
+  static String _fnv1a64Hex(String input) {
+    var hash = BigInt.parse('cbf29ce484222325', radix: 16);
+    final prime = BigInt.parse('100000001b3', radix: 16);
+    final mask = BigInt.parse('ffffffffffffffff', radix: 16);
+    for (final unit in input.codeUnits) {
+      hash = (hash ^ BigInt.from(unit)) & mask;
+      hash = (hash * prime) & mask;
+    }
+    return hash.toRadixString(16).padLeft(16, '0');
   }
 }

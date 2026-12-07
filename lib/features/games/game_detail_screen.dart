@@ -12,6 +12,7 @@ import '../analysis/screens/game_analyzer_screen.dart';
 import '../analysis/widgets/analysis_controls_card.dart';
 import '../analysis/widgets/analysis_results_card.dart';
 import '../imports/import_controller.dart';
+import '../training/controllers/training_controllers.dart';
 
 class GameDetailScreen extends ConsumerWidget {
   const GameDetailScreen({super.key, required this.game});
@@ -79,6 +80,7 @@ class GameDetailScreen extends ConsumerWidget {
                   .deleteAnalysis(game.id);
               ref.invalidate(gamesListProvider);
               ref.invalidate(analysisControllerProvider);
+              ref.read(trainingDataVersionProvider.notifier).state++;
               if (context.mounted) Navigator.of(context).pop();
             },
           ),

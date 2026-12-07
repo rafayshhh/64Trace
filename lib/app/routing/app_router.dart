@@ -10,9 +10,11 @@ import '../../features/analytics/screens/player_analytics_screen.dart';
 import '../../features/games/games_screen.dart';
 import '../../features/imports/import_controller.dart';
 import '../../features/overview/overview_screen.dart';
+import '../../features/player_explorer/player_explorer_screen.dart';
 import '../../features/ratings/ratings_screen.dart';
 import '../../features/recap/screens/yearly_recap_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/themes/board_theme_screen.dart';
 import '../../features/training/screens/mistake_library_screen.dart';
 import '../../features/training/screens/training_center_screen.dart';
 import '../../features/training/screens/training_progress_screen.dart';
@@ -30,6 +32,8 @@ abstract final class AppRoutes {
   static const String settings = '/settings';
   static const String analytics = '/analytics';
   static const String recap = '/recap';
+  static const String explorer = '/explorer';
+  static const String themes = '/themes';
   static const String analyzer = '/analyzer/:gameId';
 
   static String analyzerFor(String gameId, {int? ply}) {
@@ -117,6 +121,14 @@ final appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.recap,
       builder: (context, state) => const YearlyRecapScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.explorer,
+      builder: (context, state) => const PlayerExplorerScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.themes,
+      builder: (context, state) => const BoardThemeScreen(),
     ),
     GoRoute(
       path: AppRoutes.analyzer,

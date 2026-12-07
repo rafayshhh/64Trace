@@ -1,4 +1,8 @@
+import 'package:hive_ce_flutter/hive_flutter.dart';
+
+import '../../core/constants/app_constants.dart';
 import '../../core/storage/local_storage_service.dart';
+import '../../features/training/models/training_records.dart';
 import '../models/chess_game.dart';
 import '../models/import_metadata.dart';
 import '../models/linked_account.dart';
@@ -80,6 +84,43 @@ class GameRepository {
 
   Future<void> deleteGame(String id) async {
     await _storage.gamesBox.delete(id);
+
+    if (Hive.isBoxOpen(AppConstants.analysisBox)) {
+      final aBox = _storage.analysisBox;
+      final toDelete = <String>[
+        id,
+        'checkpoint:$id',
+        ...aBox.keys.whereType<String>().where(
+          (k) => k.startsWith('variant:$id:'),
+        ),
+      ];
+      await aBox.deleteAll(toDelete);
+    }
+
+    if (Hive.isBoxOpen(AppConstants.trainingBox)) {
+      final tBox = _storage.trainingBox;
+      final toDelete = <String>[];
+      for (final entry in tBox.toMap().entries) {
+        final k = entry.key;
+        if (k is! String) continue;
+        if (k.startsWith('review:$id:')) {
+          toDelete.add(k);
+        } else if (k.startsWith('attempt:')) {
+          try {
+            final att = TrainingAttempt.fromJsonString(entry.value);
+            if (att.gameId == id) toDelete.add(k);
+          } catch (_) {}
+        } else if (k.startsWith('review:')) {
+          try {
+            final rev = PositionReviewRecord.fromJsonString(entry.value);
+            if (rev.gameId == id) toDelete.add(k);
+          } catch (_) {}
+        }
+      }
+      if (toDelete.isNotEmpty) {
+        await tBox.deleteAll(toDelete);
+      }
+    }
   }
 
   Future<void> clearAllGames() async {

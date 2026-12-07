@@ -14,6 +14,8 @@ class BackupRestoreResult {
     required this.restoredAccounts,
     this.restoredAnalyses = 0,
     this.restoredTrainingEntries = 0,
+    this.restoredImportMetadata = 0,
+    this.restoredSettings = 0,
   });
 
   final int restoredGames;
@@ -21,6 +23,8 @@ class BackupRestoreResult {
   final int restoredAccounts;
   final int restoredAnalyses;
   final int restoredTrainingEntries;
+  final int restoredImportMetadata;
+  final int restoredSettings;
 }
 
 class BackupService {
@@ -53,6 +57,12 @@ class BackupService {
           : const <String, String>{},
       'training': Hive.isBoxOpen(AppConstants.trainingBox)
           ? _storage.trainingBox.toMap()
+          : const <String, String>{},
+      'importMetadata': Hive.isBoxOpen(AppConstants.importMetaBox)
+          ? _storage.importMetaBox.toMap()
+          : const <String, String>{},
+      'settings': Hive.isBoxOpen(AppConstants.settingsBox)
+          ? _storage.settingsBox.toMap()
           : const <String, String>{},
     };
     return const JsonEncoder.withIndent('  ').convert(payload);
@@ -120,6 +130,32 @@ class BackupService {
       }
     }
 
+    var restoredImportMetadata = 0;
+    final rawMeta = decoded['importMetadata'];
+    if (rawMeta is Map<String, dynamic> &&
+        Hive.isBoxOpen(AppConstants.importMetaBox)) {
+      for (final entry in rawMeta.entries) {
+        if (entry.value is String &&
+            !_storage.importMetaBox.containsKey(entry.key)) {
+          await _storage.importMetaBox.put(entry.key, entry.value as String);
+          restoredImportMetadata++;
+        }
+      }
+    }
+
+    var restoredSettings = 0;
+    final rawSettings = decoded['settings'];
+    if (rawSettings is Map<String, dynamic> &&
+        Hive.isBoxOpen(AppConstants.settingsBox)) {
+      for (final entry in rawSettings.entries) {
+        if (entry.value is String &&
+            !_storage.settingsBox.containsKey(entry.key)) {
+          await _storage.settingsBox.put(entry.key, entry.value as String);
+          restoredSettings++;
+        }
+      }
+    }
+
     final saveResult = await _gameRepository.saveGames(incomingGames);
     return BackupRestoreResult(
       restoredGames: saveResult.insertedCount,
@@ -127,6 +163,8 @@ class BackupService {
       restoredAccounts: restoredAccounts,
       restoredAnalyses: restoredAnalyses,
       restoredTrainingEntries: restoredTrainingEntries,
+      restoredImportMetadata: restoredImportMetadata,
+      restoredSettings: restoredSettings,
     );
   }
 }

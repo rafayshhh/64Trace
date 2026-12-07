@@ -388,13 +388,31 @@ class UciProtocolDriver {
     try {
       return await search.completer.future.timeout(
         maxWait,
-        onTimeout: () {
+        onTimeout: () async {
           search.cancelled = true;
           _sendCommand('stop');
+          try {
+            await search.completer.future.timeout(
+              const Duration(milliseconds: 500),
+            );
+          } catch (_) {
+            // Ignore delayed bestmove or cancellation errors during timeout recovery.
+          }
+          var fenceOk = true;
+          try {
+            if (_status != EngineStatus.disposed &&
+                _status != EngineStatus.error) {
+              await _awaitReadyOk(timeout: stopFenceTimeout);
+            }
+          } catch (_) {
+            fenceOk = false;
+          }
           if (identical(_pendingSearch, search)) {
             _pendingSearch = null;
           }
-          if (_status == EngineStatus.analyzing) {
+          if (!fenceOk) {
+            _setStatus(EngineStatus.error);
+          } else if (_status == EngineStatus.analyzing) {
             _setStatus(EngineStatus.ready);
           }
           _emitProgress(

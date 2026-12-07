@@ -1,5 +1,13 @@
 # Changelog
 
+## Milestone 3.8 — Master Engineering Audit & Stabilization (`feature/game-import-foundation`, 2026-12-08)
+### Fixed
+- **UCI Timeout Recovery Fence:** `UciProtocolDriver.evaluatePosition` now runs `stop` -> `bestmove` flush -> `isready`/`readyok` synchronization on search timeouts so delayed responses cannot leak into subsequent searches.
+- **Cascading Game Deletion:** `GameRepository.deleteGame` now removes associated analyses, variants, checkpoints, training attempts, and review records cleanly without leaving orphans.
+- **Complete Backup Export/Restore:** `BackupService` now exports and restores `importMetadata` and `settings` alongside accounts, games, analyses, and training records while preserving v1 backwards compatibility.
+- **Training Ownership & Analytics Determinism:** `TrainingPositionExtractor` excludes games with null `playerColor` so opponent moves are never attributed to the user; `WeaknessDetectionService` uses deterministic FNV-1a IDs instead of `hashCode`; `PlayerAnalyticsService` excludes undated games from bounded date-range filters.
+- **CI Workflow:** Updated `.github/workflows/ci.yml` with Flutter dependency caching, `flutter build apk --debug`, and `flutter build web --release`.
+
 ## Milestone 3.7 — Yearly Chess Recap (Phase 7) (`feature/game-import-foundation`, 2026-12-08)
 ### Added
 - `YearlyRecapService`, `YearlyRecapCache`, and `RecapCardExportService` (`lib/features/recap/`) reusing `ContributionAggregator` and `PlayerAnalyticsService` for local-year recaps, year-over-year comparisons, and client-side PNG card exports.

@@ -4,6 +4,7 @@ import 'package:dartchess_webok/dartchess_webok.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../themes/board_theme.dart';
 import 'chess_piece_painter.dart';
 
 /// Read-only interactive chessboard synchronized with analyzed positions and PV lines.
@@ -22,6 +23,8 @@ class ChessboardWidget extends StatelessWidget {
     this.onSquareTap,
     this.allowSideToMoveInteraction = false,
     this.onLegalMoveSelected,
+    this.boardTheme = BoardThemePreset.classicGreen,
+    this.showCoordinates = true,
   });
 
   final String fen;
@@ -31,6 +34,8 @@ class ChessboardWidget extends StatelessWidget {
   final bool isVariationMode;
   final Square? selectedSquare;
   final ValueChanged<Square>? onSquareTap;
+  final BoardThemePreset boardTheme;
+  final bool showCoordinates;
 
   /// When true alongside [onLegalMoveSelected], restricts piece selection and
   /// move submission strictly to legal moves for the side to move in [fen].
@@ -115,11 +120,11 @@ class ChessboardWidget extends StatelessWidget {
                         final isInCheck = sq == checkKingSquare;
 
                         final baseColor = isLightSquare
-                            ? const Color(0xFFB6C0B5)
-                            : const Color(0xFF4F6454);
+                            ? boardTheme.lightSquare
+                            : boardTheme.darkSquare;
                         final coordColor = isLightSquare
-                            ? const Color(0xFF3E5042)
-                            : const Color(0xFFD6E0D6);
+                            ? boardTheme.lightCoord
+                            : boardTheme.darkCoord;
 
                         Color? highlightOverlay;
                         if (isSelected) {
@@ -130,8 +135,8 @@ class ChessboardWidget extends StatelessWidget {
                               : const Color(0x5522C55E);
                         }
 
-                        final showRankCoord = col == 0;
-                        final showFileCoord = row == 7;
+                        final showRankCoord = showCoordinates && col == 0;
+                        final showFileCoord = showCoordinates && row == 7;
                         final rankLabel = '${rank + 1}';
                         final fileLabel = String.fromCharCode(
                           'a'.codeUnitAt(0) + file,
