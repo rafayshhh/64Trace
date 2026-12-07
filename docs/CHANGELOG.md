@@ -1,5 +1,16 @@
 # Changelog
 
+## Milestone 3 — Game Analyzer Foundation (`feature/game-import-foundation`, 2026-12-07)
+### Added
+- Cross-platform local Stockfish 19 engine abstraction (`ChessEngine`, `UciOutputParser`, `UciProtocolDriver`, conditional `engine_factory`):
+  - Android: `multistockfish` (`^0.7.1`, `StockfishFlavor.light` with embedded ~1.1 MB NNUE).
+  - Flutter Web: `stockfish-19-lite-single.js` + `.wasm` (`stockfish@19.0.1`) in a dedicated Web Worker via `package:web`.
+- Analysis models (`GameAnalysis`, `MoveAnalysis`, `PositionEvaluation`, `EngineConfiguration`, `AnalysisProgress`, `MoveClassification`).
+- `PgnPositionReconstructor` (`dartchess_webok`), `EvaluationNormalizer`, `MoveClassifier`, and `GameAnalysisPipeline`.
+- Local persistence in Hive CE `analysis_box` via `AnalysisRepository` and Riverpod `AnalysisController`.
+- Minimal analysis controls (depth, time/move, MultiPV, Analyze/Re-analyze, Cancel, progress, ACPL & move evaluation list) in `GameDetailScreen`.
+- Comprehensive analysis unit & repository tests (`test/analysis/*`) and `docs/ANALYSIS_ARCHITECTURE.md`.
+
 ## Milestone 2 — `feature/game-import-foundation` (2026-12-07)
 ### Added
 - Engineering documentation (`docs/FINAL_IMPLEMENTATION_AUDIT.md`, `docs/PROJECT_AUDIT.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `API_INTEGRATION.md`, `LOCAL_STORAGE.md`, `BRANDING.md`, `TESTING.md`, `CONTRIBUTING.md`).

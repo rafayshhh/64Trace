@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_tokens.dart';
 import '../../core/widgets/app_card.dart';
 import '../../data/models/chess_game.dart';
+import '../analysis/controllers/analysis_controller.dart';
+import '../analysis/widgets/analysis_controls_card.dart';
+import '../analysis/widgets/analysis_results_card.dart';
 import '../imports/import_controller.dart';
 
 class GameDetailScreen extends ConsumerWidget {
@@ -15,6 +18,7 @@ class GameDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final savedAnalysis = ref.watch(savedGameAnalysisProvider(game.id));
     final date = game.playedAtUtc?.toLocal();
     final dateLabel = date != null
         ? '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')} '
@@ -65,7 +69,11 @@ class GameDetailScreen extends ConsumerWidget {
               );
               if (confirmed != true) return;
               await ref.read(gameRepositoryProvider).deleteGame(game.id);
+              await ref
+                  .read(analysisRepositoryProvider)
+                  .deleteAnalysis(game.id);
               ref.invalidate(gamesListProvider);
+              ref.invalidate(analysisControllerProvider);
               if (context.mounted) Navigator.of(context).pop();
             },
           ),
@@ -111,6 +119,12 @@ class GameDetailScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: AppSpacing.lg),
+          AnalysisControlsCard(game: game, savedAnalysis: savedAnalysis),
+          if (savedAnalysis != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            AnalysisResultsCard(analysis: savedAnalysis),
+          ],
           const SizedBox(height: AppSpacing.lg),
           AppCard(
             child: Column(

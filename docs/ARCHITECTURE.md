@@ -32,7 +32,8 @@ Presentation Layer (ResponsiveShell + 5 Feature Screens)
 - `lib/data/models/` — Domain/data models (`LinkedAccount`, `ChessGame`, `GamePlayer`, `GameResult`, `GameMetadata`).
 - `lib/data/services/` — `ChessComApiService`, `LichessApiService`, `PgnParserService`, `ContributionAggregator`.
 - `lib/data/repositories/` — `AccountRepository`, `GameRepository`.
-- `lib/features/` — `overview`, `activity`, `games`, `ratings`, `accounts`, `imports`, `settings`.
+- `lib/features/` — `overview`, `activity`, `games`, `ratings`, `accounts`, `imports`, `analysis`, `settings`.
+- See [ANALYSIS_ARCHITECTURE.md](ANALYSIS_ARCHITECTURE.md) for local Stockfish engine integration (Android `multistockfish` + Web WASM Web Worker) and PGN analysis pipeline details.
 
 ## Platform Considerations
 - **Web**: Hive CE uses IndexedDB. Custom `User-Agent` headers are omitted on Web (`!kIsWeb`).

@@ -13,6 +13,7 @@ class LocalStorageService {
     await Hive.openBox<String>(AppConstants.settingsBox);
     await Hive.openBox<String>(AppConstants.gamesBox);
     await Hive.openBox<String>(AppConstants.importMetaBox);
+    await Hive.openBox<String>(AppConstants.analysisBox);
     _initialized = true;
   }
 
@@ -20,10 +21,12 @@ class LocalStorageService {
   Box<String> get settingsBox => Hive.box<String>(AppConstants.settingsBox);
   Box<String> get gamesBox => Hive.box<String>(AppConstants.gamesBox);
   Box<String> get importMetaBox => Hive.box<String>(AppConstants.importMetaBox);
+  Box<String> get analysisBox => Hive.box<String>(AppConstants.analysisBox);
 
   Future<void> clearAll() async {
     await accountsBox.clear();
     await gamesBox.clear();
     await importMetaBox.clear();
+    await analysisBox.clear();
   }
 }

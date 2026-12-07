@@ -8,7 +8,8 @@
 - `settings_box`: User preferences (`theme_mode`).
 - `games_box`: Normalized `ChessGame` JSON strings keyed by deterministic `ChessGame.id`.
 - `import_meta_box`: Per-platform import metadata (last sync timestamp, last imported archive URL).
+- `analysis_box`: Persisted `GameAnalysis` JSON strings keyed by `ChessGame.id` (schema versioned, separate from platform ratings).
 
 ## Data Integrity & Clearing
 - Corrupt records are skipped safely during reads rather than crashing the app.
-- `LocalStorageService.clearAll()` clears `accounts_box`, `games_box`, and `import_meta_box` after user confirmation.
+- `LocalStorageService.clearAll()` clears `accounts_box`, `games_box`, `import_meta_box`, and `analysis_box` after user confirmation.

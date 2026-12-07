@@ -22,7 +22,8 @@ A free, open-source, local-first chess activity tracker and game analytics appli
 - **Dio** (`dio`) for HTTP requests
 - **Hive CE** (`hive_ce`, `hive_ce_flutter`) for local persistence (IndexedDB on Web, binary files on Android)
 - **fl_chart** for rating progression charts
-- **dartchess** for chess logic and PGN parsing
+- **dartchess_webok** for cross-platform chess logic and PGN parsing
+- **Stockfish 19** (`multistockfish` on Android, `stockfish-19-lite-single` WebAssembly Web Worker on Web) for local offline game analysis
 
 ## Architecture
 ```text
@@ -58,11 +59,11 @@ Public Chess APIs ──▶ Platform API Services (Dio) ──▶ Repositories �
 ## Browser CORS Note
 Both Chess.com (`api.chess.com/pub`) and Lichess (`lichess.org/api`) public endpoints are used directly. If a browser environment blocks specific cross-origin requests or custom `User-Agent` headers (browsers forbid setting `User-Agent` via XHR/Fetch), a minimal stateless CORS proxy (storing zero personal data) can be configured in `DioClientFactory` for Web builds.
 
-## Milestone 1 Status
+## Milestone Status
 - [x] Flutter project initialized for Android & Web
 - [x] Dark-first Material 3 design system & tokens
 - [x] Responsive navigation shell (Bottom bar on mobile, collapsible sidebar on desktop/web)
-- [x] 5 main screens: Overview, Activity (sample data clearly labeled), Games, Ratings, Settings
+- [x] 5 main screens: Overview, Activity, Games, Ratings, Settings
 - [x] Chess.com & Lichess public profile validation & local persistence
-- [ ] Full game importing & PGN archive sync (Milestone 2)
-- [ ] Local Stockfish analysis (Future)
+- [x] Full game importing, PGN parsing, Hive CE storage, JSON/PGN backup & Activity heatmap (Milestone 2)
+- [x] Local Stockfish 19 Game Analyzer foundation for Android & Web Worker WASM (Milestone 3)

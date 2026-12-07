@@ -1,4 +1,4 @@
-import 'package:dartchess/dartchess.dart';
+import 'package:dartchess_webok/dartchess_webok.dart';
 
 import '../models/chess_game.dart';
 import '../models/game_metadata.dart';

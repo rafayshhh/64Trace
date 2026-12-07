@@ -18,11 +18,7 @@ class BackupRestoreResult {
 }
 
 class BackupService {
-  BackupService({
-    required LocalStorageService storage,
-    required GameRepository gameRepository,
-  }) : _storage = storage,
-       _gameRepository = gameRepository;
+  BackupService({required this._storage, required this._gameRepository});
 
   final LocalStorageService _storage;
   final GameRepository _gameRepository;

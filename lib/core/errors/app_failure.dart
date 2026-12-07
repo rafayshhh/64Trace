@@ -23,3 +23,15 @@ final class RateLimitFailure extends AppFailure {
 final class StorageFailure extends AppFailure {
   const StorageFailure(super.message);
 }
+
+final class EngineFailure extends AppFailure {
+  const EngineFailure(super.message);
+}
+
+final class AnalysisFailure extends AppFailure {
+  const AnalysisFailure(super.message);
+}
+
+final class AnalysisCancelledFailure extends AppFailure {
+  const AnalysisCancelledFailure([super.message = 'Analysis cancelled.']);
+}

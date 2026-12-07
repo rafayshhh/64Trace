@@ -14,7 +14,7 @@ class SaveGamesResult {
 }
 
 class GameRepository {
-  GameRepository({required LocalStorageService storage}) : _storage = storage;
+  GameRepository({required this._storage});
 
   final LocalStorageService _storage;
 

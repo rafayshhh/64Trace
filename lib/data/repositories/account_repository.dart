@@ -6,12 +6,10 @@ import '../services/lichess_api_service.dart';
 
 class AccountRepository {
   AccountRepository({
-    required LocalStorageService storage,
-    required ChessComApiService chessComApi,
-    required LichessApiService lichessApi,
-  }) : _storage = storage,
-       _chessComApi = chessComApi,
-       _lichessApi = lichessApi;
+    required this._storage,
+    required this._chessComApi,
+    required this._lichessApi,
+  });
 
   final LocalStorageService _storage;
   final ChessComApiService _chessComApi;

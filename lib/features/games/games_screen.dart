@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_tokens.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../data/models/chess_game.dart';
-import '../../data/models/game_result.dart';
 import '../../data/models/linked_account.dart';
 import '../imports/import_controller.dart';
 import '../imports/import_games_sheet.dart';
@@ -151,7 +150,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen> {
                     )
                   : ListView.separated(
                       itemCount: filtered.length,
-                      separatorBuilder: (_, __) =>
+                      separatorBuilder: (_, _) =>
                           const SizedBox(height: AppSpacing.sm),
                       itemBuilder: (context, index) {
                         return _GameCard(game: filtered[index]);

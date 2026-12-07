@@ -14,6 +14,7 @@ abstract final class AppConstants {
   static const String settingsBox = 'settings_box';
   static const String gamesBox = 'games_box';
   static const String importMetaBox = 'import_meta_box';
+  static const String analysisBox = 'analysis_box';
 
   // Storage Keys
   static const String chessComAccountKey = 'chess_com_account';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -239,87 +239,118 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _showRestoreDialog(BuildContext context, WidgetRef ref) async {
-    final controller = TextEditingController();
-    var replaceExisting = false;
-    await showDialog<void>(
+  Future<void> _showRestoreDialog(BuildContext context, WidgetRef ref) {
+    return showDialog<void>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('Restore JSON Backup'),
-          content: SizedBox(
-            width: 420,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: controller,
-                  maxLines: 6,
-                  decoration: const InputDecoration(
-                    hintText: 'Paste exported 64Trace JSON backup...',
-                  ),
+      builder: (_) => _RestoreBackupDialog(
+        onRestored: (res) {
+          ref.invalidate(accountsControllerProvider);
+          ref.invalidate(gamesListProvider);
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Restored ${res.restoredGames} games '
+                  '(${res.skippedDuplicates} duplicates skipped).',
                 ),
-                const SizedBox(height: AppSpacing.md),
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: replaceExisting,
-                  onChanged: (v) =>
-                      setDialogState(() => replaceExisting = v ?? false),
-                  title: const Text('Replace existing local data'),
-                  subtitle: const Text(
-                    'Unchecked merges and deduplicates safely.',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () async {
-                try {
-                  final service = BackupService(
-                    storage: ref.read(localStorageProvider),
-                    gameRepository: ref.read(gameRepositoryProvider),
-                  );
-                  if (replaceExisting) {
-                    await ref
-                        .read(accountsControllerProvider.notifier)
-                        .clearAllLocalData();
-                  }
-                  final res = await service.restoreJsonBackup(controller.text);
-                  ref.invalidate(gamesListProvider);
-                  if (ctx.mounted) Navigator.of(ctx).pop();
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Restored ${res.restoredGames} games '
-                          '(${res.skippedDuplicates} duplicates skipped).',
-                        ),
-                      ),
-                    );
-                  }
-                } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Invalid backup: $e')),
-                    );
-                  }
-                }
-              },
-              child: Text(
-                replaceExisting ? 'Replace & Restore' : 'Merge & Restore',
               ),
-            ),
-          ],
-        ),
+            );
+          }
+        },
+        onError: (error) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text('Invalid backup: $error')));
+          }
+        },
       ),
     );
-    controller.dispose();
+  }
+}
+
+class _RestoreBackupDialog extends ConsumerStatefulWidget {
+  const _RestoreBackupDialog({required this.onRestored, required this.onError});
+
+  final void Function(BackupRestoreResult res) onRestored;
+  final void Function(Object error) onError;
+
+  @override
+  ConsumerState<_RestoreBackupDialog> createState() =>
+      _RestoreBackupDialogState();
+}
+
+class _RestoreBackupDialogState extends ConsumerState<_RestoreBackupDialog> {
+  final _controller = TextEditingController();
+  bool _replaceExisting = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Restore JSON Backup'),
+      content: SizedBox(
+        width: 420,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: _controller,
+                maxLines: 6,
+                decoration: const InputDecoration(
+                  hintText: 'Paste exported 64Trace JSON backup...',
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _replaceExisting,
+                onChanged: (v) => setState(() => _replaceExisting = v ?? false),
+                title: const Text('Replace existing local data'),
+                subtitle: const Text(
+                  'Unchecked merges and deduplicates safely.',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: Text(
+            _replaceExisting ? 'Replace & Restore' : 'Merge & Restore',
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _submit() async {
+    try {
+      final service = BackupService(
+        storage: ref.read(localStorageProvider),
+        gameRepository: ref.read(gameRepositoryProvider),
+      );
+      if (_replaceExisting) {
+        await ref.read(accountsControllerProvider.notifier).clearAllLocalData();
+      }
+      final res = await service.restoreJsonBackup(_controller.text);
+      if (mounted) Navigator.of(context).pop();
+      widget.onRestored(res);
+    } catch (e) {
+      widget.onError(e);
+    }
   }
 }
 

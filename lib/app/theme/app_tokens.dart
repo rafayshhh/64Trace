@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Design tokens for 64Trace by KreateKode.
 /// Dark-first, deep charcoal surfaces, subtle borders, and a refined green accent.
