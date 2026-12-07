@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:trace64/app/routing/app_router.dart';
 import 'package:trace64/data/models/linked_account.dart';
 import 'package:trace64/features/accounts/account_controller.dart';
 import 'package:trace64/features/imports/import_controller.dart';
@@ -10,6 +11,7 @@ void main() {
   testWidgets('Trace64App renders Overview and navigates across destinations', (
     WidgetTester tester,
   ) async {
+    appRouter.go(AppRoutes.overview);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

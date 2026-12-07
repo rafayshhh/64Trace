@@ -1,11 +1,14 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../app/routing/app_router.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../core/widgets/app_card.dart';
 import '../../data/models/chess_game.dart';
 import '../analysis/controllers/analysis_controller.dart';
+import '../analysis/screens/game_analyzer_screen.dart';
 import '../analysis/widgets/analysis_controls_card.dart';
 import '../analysis/widgets/analysis_results_card.dart';
 import '../imports/import_controller.dart';
@@ -19,6 +22,8 @@ class GameDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final savedAnalysis = ref.watch(savedGameAnalysisProvider(game.id));
+    final hasCheckpoint = ref.watch(gameHasCheckpointProvider(game.id));
+    final progress = ref.watch(analysisControllerProvider);
     final date = game.playedAtUtc?.toLocal();
     final dateLabel = date != null
         ? '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')} '
@@ -120,6 +125,94 @@ class GameDetailScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.grid_view_rounded,
+                      color: AppColors.accent,
+                      size: 20,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        'Interactive Game Analyzer',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  savedAnalysis != null && savedAnalysis.isComplete
+                      ? 'Explore move-by-move evaluations, interactive board, evaluation graph, and Stockfish continuations.'
+                      : (hasCheckpoint ||
+                                (savedAnalysis != null &&
+                                    !savedAnalysis.isComplete)
+                            ? 'Incomplete analysis progress found. Resume or open the full interactive analyzer workspace.'
+                            : 'Open the full chessboard workspace or start local Stockfish analysis directly.'),
+                  style: theme.textTheme.bodySmall,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    if (savedAnalysis != null && savedAnalysis.isComplete)
+                      FilledButton.icon(
+                        onPressed: () => _openAnalyzer(context, game),
+                        icon: const Icon(Icons.visibility_rounded, size: 18),
+                        label: const Text('View Analysis'),
+                      )
+                    else if (hasCheckpoint ||
+                        (savedAnalysis != null &&
+                            !savedAnalysis.isComplete)) ...[
+                      FilledButton.icon(
+                        onPressed: progress.isRunning
+                            ? null
+                            : () => ref
+                                  .read(analysisControllerProvider.notifier)
+                                  .resumeAnalysis(game),
+                        icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                        label: const Text('Resume Analysis'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => _openAnalyzer(context, game),
+                        icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                        label: const Text('Open Analyzer'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: progress.isRunning
+                            ? null
+                            : () => ref
+                                  .read(analysisControllerProvider.notifier)
+                                  .analyzeGame(game, forceReanalyze: true),
+                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                        label: const Text('Restart'),
+                      ),
+                    ] else ...[
+                      FilledButton.icon(
+                        onPressed: () {
+                          if (!progress.isRunning) {
+                            ref
+                                .read(analysisControllerProvider.notifier)
+                                .analyzeGame(game);
+                          }
+                          _openAnalyzer(context, game);
+                        },
+                        icon: const Icon(Icons.analytics_outlined, size: 18),
+                        label: const Text('Open Analyzer'),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
           AnalysisControlsCard(game: game, savedAnalysis: savedAnalysis),
           if (savedAnalysis != null) ...[
             const SizedBox(height: AppSpacing.lg),
@@ -146,5 +239,16 @@ class GameDetailScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  void _openAnalyzer(BuildContext context, ChessGame game) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.push(AppRoutes.analyzerFor(game.id), extra: game);
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => GameAnalyzerScreen(game: game)),
+      );
+    }
   }
 }

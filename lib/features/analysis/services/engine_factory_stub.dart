@@ -1,11 +1,16 @@
-import '../../../core/errors/app_failure.dart';
+import '../exceptions/engine_exceptions.dart';
+import '../models/engine_analysis_progress.dart';
 import '../models/engine_configuration.dart';
+import '../models/engine_evaluation.dart';
 import '../models/position_evaluation.dart';
 import 'chess_engine.dart';
 
-ChessEngine createEngine() => _UnsupportedChessEngine();
+ChessEngineService createEngine() => _UnsupportedChessEngine();
 
-class _UnsupportedChessEngine implements ChessEngine {
+class _UnsupportedChessEngine implements ChessEngineService {
+  static const _unavailableMessage =
+      'No local Stockfish engine is available on this platform.';
+
   @override
   String get engineName => 'Unsupported';
 
@@ -19,10 +24,37 @@ class _UnsupportedChessEngine implements ChessEngine {
   Stream<EngineStatus> get statusStream => const Stream.empty();
 
   @override
+  Stream<EngineAnalysisProgress> get progressStream => const Stream.empty();
+
+  @override
+  Future<bool> isAvailable() async => false;
+
+  @override
   Future<void> initialize() async {
-    throw const EngineFailure(
-      'No local Stockfish engine is available on this platform.',
-    );
+    throw const EngineUnavailableException(_unavailableMessage);
+  }
+
+  @override
+  Future<void> sendCommand(String command) async {
+    throw const EngineUnavailableException(_unavailableMessage);
+  }
+
+  @override
+  Future<void> newGame() async {
+    throw const EngineUnavailableException(_unavailableMessage);
+  }
+
+  @override
+  Future<void> setPosition(String fen) async {
+    throw const EngineUnavailableException(_unavailableMessage);
+  }
+
+  @override
+  Future<EngineEvaluation> evaluatePosition(
+    String fen,
+    EngineConfiguration config,
+  ) async {
+    throw const EngineUnavailableException(_unavailableMessage);
   }
 
   @override
@@ -30,9 +62,7 @@ class _UnsupportedChessEngine implements ChessEngine {
     String fen,
     EngineConfiguration config,
   ) async {
-    throw const EngineFailure(
-      'No local Stockfish engine is available on this platform.',
-    );
+    throw const EngineUnavailableException(_unavailableMessage);
   }
 
   @override

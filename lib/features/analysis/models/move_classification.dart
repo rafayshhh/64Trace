@@ -9,6 +9,7 @@ enum MoveClassification {
   mistake,
   blunder,
   missedWin,
+  forced,
   unknown;
 
   String get displayName => switch (this) {
@@ -21,6 +22,7 @@ enum MoveClassification {
     MoveClassification.mistake => 'Mistake',
     MoveClassification.blunder => 'Blunder',
     MoveClassification.missedWin => 'Missed Win',
+    MoveClassification.forced => 'Forced',
     MoveClassification.unknown => 'Unknown',
   };
 }
@@ -39,6 +41,8 @@ class ClassificationThresholds {
     this.mistakeMaxCpLoss = 250,
     this.missedWinMinAdvantageCp = 250,
     this.missedWinMinLossCp = 300,
+    this.nearEqualBandCp = 50,
+    this.decisiveAdvantageCp = 150,
   });
 
   final int brilliantMaxCpLoss;
@@ -52,4 +56,10 @@ class ClassificationThresholds {
   final int mistakeMaxCpLoss;
   final int missedWinMinAdvantageCp;
   final int missedWinMinLossCp;
+
+  /// Score window `[-nearEqualBandCp, +nearEqualBandCp]` considered balanced/uncertain.
+  final int nearEqualBandCp;
+
+  /// Minimum centipawn magnitude considered a decisive winning/losing prospect.
+  final int decisiveAdvantageCp;
 }

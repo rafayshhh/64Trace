@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:hive_ce_flutter/hive_flutter.dart';
+
 import '../../core/constants/app_constants.dart';
 import '../../core/storage/local_storage_service.dart';
 import '../models/chess_game.dart';
@@ -10,11 +12,15 @@ class BackupRestoreResult {
     required this.restoredGames,
     required this.skippedDuplicates,
     required this.restoredAccounts,
+    this.restoredAnalyses = 0,
+    this.restoredTrainingEntries = 0,
   });
 
   final int restoredGames;
   final int skippedDuplicates;
   final int restoredAccounts;
+  final int restoredAnalyses;
+  final int restoredTrainingEntries;
 }
 
 class BackupService {
@@ -42,6 +48,12 @@ class BackupService {
           })
           .whereType<Map<String, dynamic>>()
           .toList(),
+      'analyses': Hive.isBoxOpen(AppConstants.analysisBox)
+          ? _storage.analysisBox.toMap()
+          : const <String, String>{},
+      'training': Hive.isBoxOpen(AppConstants.trainingBox)
+          ? _storage.trainingBox.toMap()
+          : const <String, String>{},
     };
     return const JsonEncoder.withIndent('  ').convert(payload);
   }
@@ -82,11 +94,39 @@ class BackupService {
       }
     }
 
+    var restoredAnalyses = 0;
+    final rawAnalyses = decoded['analyses'];
+    if (rawAnalyses is Map<String, dynamic> &&
+        Hive.isBoxOpen(AppConstants.analysisBox)) {
+      for (final entry in rawAnalyses.entries) {
+        if (entry.value is String &&
+            !_storage.analysisBox.containsKey(entry.key)) {
+          await _storage.analysisBox.put(entry.key, entry.value as String);
+          restoredAnalyses++;
+        }
+      }
+    }
+
+    var restoredTrainingEntries = 0;
+    final rawTraining = decoded['training'];
+    if (rawTraining is Map<String, dynamic> &&
+        Hive.isBoxOpen(AppConstants.trainingBox)) {
+      for (final entry in rawTraining.entries) {
+        if (entry.value is String &&
+            !_storage.trainingBox.containsKey(entry.key)) {
+          await _storage.trainingBox.put(entry.key, entry.value as String);
+          restoredTrainingEntries++;
+        }
+      }
+    }
+
     final saveResult = await _gameRepository.saveGames(incomingGames);
     return BackupRestoreResult(
       restoredGames: saveResult.insertedCount,
       skippedDuplicates: saveResult.skippedDuplicates,
       restoredAccounts: restoredAccounts,
+      restoredAnalyses: restoredAnalyses,
+      restoredTrainingEntries: restoredTrainingEntries,
     );
   }
 }

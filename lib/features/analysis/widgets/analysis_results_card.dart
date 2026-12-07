@@ -190,6 +190,7 @@ class _MoveRow extends StatelessWidget {
         MoveClassification.mistake ||
         MoveClassification.blunder ||
         MoveClassification.missedWin => AppColors.error,
+        MoveClassification.forced => AppColors.textSecondary,
         MoveClassification.unknown => AppColors.textMuted,
       };
 }

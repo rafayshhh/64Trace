@@ -1,6 +1,8 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/routing/app_router.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/widgets/app_card.dart';
@@ -56,6 +58,30 @@ class OverviewScreen extends ConsumerWidget {
                           Text(
                             'Local-first chess activity and analytics by ${AppConstants.brandName}.',
                             style: theme.textTheme.bodyMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.sm,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: () =>
+                                    context.push(AppRoutes.analytics),
+                                icon: const Icon(
+                                  Icons.analytics_outlined,
+                                  size: 18,
+                                ),
+                                label: const Text('Analytics'),
+                              ),
+                              FilledButton.icon(
+                                onPressed: () => context.push(AppRoutes.recap),
+                                icon: const Icon(
+                                  Icons.auto_awesome_outlined,
+                                  size: 18,
+                                ),
+                                label: const Text('Yearly Recap'),
+                              ),
+                            ],
                           ),
                         ],
                       ),

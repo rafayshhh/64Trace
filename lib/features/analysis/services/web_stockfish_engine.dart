@@ -1,16 +1,20 @@
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:web/web.dart' as web;
 
 import '../../../core/errors/app_failure.dart';
+import '../exceptions/engine_exceptions.dart';
+import '../models/engine_analysis_progress.dart';
 import '../models/engine_configuration.dart';
+import '../models/engine_evaluation.dart';
 import '../models/position_evaluation.dart';
 import 'chess_engine.dart';
 import 'uci_protocol_driver.dart';
 
 /// WebAssembly Stockfish 19 engine executing inside a dedicated Web Worker.
-class WebStockfishEngine implements ChessEngine {
+class WebStockfishEngine implements ChessEngineService {
   WebStockfishEngine({
     this.workerScriptPath = 'stockfish/stockfish-19-lite-single.js',
   });
@@ -30,7 +34,9 @@ class WebStockfishEngine implements ChessEngine {
   void _sendLine(String command) {
     final worker = _worker;
     if (worker == null) {
-      throw const EngineFailure('Stockfish Web Worker is not running.');
+      throw const EngineInitializationException(
+        'Stockfish Web Worker is not running.',
+      );
     }
     worker.postMessage(command.toJS);
   }
@@ -58,8 +64,24 @@ class WebStockfishEngine implements ChessEngine {
   Stream<EngineStatus> get statusStream => _driver.statusStream;
 
   @override
+  Stream<EngineAnalysisProgress> get progressStream => _driver.progressStream;
+
+  @override
+  Future<bool> isAvailable() async => globalContext.has('Worker');
+
+  @override
   Future<void> initialize() async {
     if (_driver.status == EngineStatus.ready) return;
+    if (_driver.status == EngineStatus.initializing) {
+      throw const ConcurrentAnalysisException(
+        'Stockfish Web Worker initialization is already in progress.',
+      );
+    }
+    if (!await isAvailable()) {
+      throw const EngineUnavailableException(
+        'Web Workers are unavailable in this browser context.',
+      );
+    }
     try {
       final worker = web.Worker(workerScriptPath.toJS);
       _worker = worker;
@@ -85,8 +107,27 @@ class WebStockfishEngine implements ChessEngine {
     } catch (e) {
       await _disposeWorker();
       _driver.handleTransportError('Failed to initialize Web Stockfish: $e');
-      throw EngineFailure('Failed to initialize Web Stockfish: $e');
+      throw EngineInitializationException(
+        'Failed to initialize Web Stockfish: $e',
+      );
     }
+  }
+
+  @override
+  Future<void> sendCommand(String command) => _driver.sendCommand(command);
+
+  @override
+  Future<void> newGame() => _driver.newGame();
+
+  @override
+  Future<void> setPosition(String fen) => _driver.setPosition(fen);
+
+  @override
+  Future<EngineEvaluation> evaluatePosition(
+    String fen,
+    EngineConfiguration config,
+  ) {
+    return _driver.evaluatePosition(fen, config);
   }
 
   @override

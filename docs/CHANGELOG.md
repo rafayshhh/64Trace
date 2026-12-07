@@ -1,5 +1,57 @@
 # Changelog
 
+## Milestone 3.7 — Yearly Chess Recap (Phase 7) (`feature/game-import-foundation`, 2026-12-08)
+### Added
+- `YearlyRecapService`, `YearlyRecapCache`, and `RecapCardExportService` (`lib/features/recap/`) reusing `ContributionAggregator` and `PlayerAnalyticsService` for local-year recaps, year-over-year comparisons, and client-side PNG card exports.
+- `YearlyRecapScreen` (`/recap`), `YearlyContributionHeatmap`, 9-step Guided Story Mode, and 6 privacy-safe **64Trace** shareable recap cards (`lib/features/recap/widgets/`), linked from `OverviewScreen`.
+- Recap unit & widget tests (`test/recap/yearly_recap_service_test.dart`, `test/recap/yearly_recap_screen_test.dart`) and `docs/YEARLY_RECAP.md`.
+
+## Milestone 3.6 — Player Analytics & Performance Intelligence (Phase 6) (`feature/game-import-foundation`, 2026-12-08)
+### Added
+- `PlayerAnalyticsService`, `RatingIntelligenceService`, `OpeningNormalizer`, and `WeaknessDetectionService` (`lib/features/analytics/services/`) computing local-first performance, playing habits, color/time-control/opening breakdowns, strictly separated Chess.com & Lichess rating intelligence, and rule-based weakness insights.
+- Memoized `PlayerAnalyticsCache` and `playerAnalyticsReportProvider` (`lib/features/analytics/controllers/player_analytics_controller.dart`).
+- Responsive `PlayerAnalyticsScreen` (`/analytics`) linked from `OverviewScreen` with `fl_chart` rating charts, filter controls, and clickable opening game drill-downs.
+- Unit & widget test suites (`test/analytics/player_analytics_service_test.dart`, `test/analytics/player_analytics_screen_test.dart`) and `docs/PLAYER_ANALYTICS.md`.
+
+## Milestone 3.5 — Review & Training Center (Phase 5) (`feature/game-import-foundation`, 2026-12-08)
+### Added
+- `TrainingPositionExtractor`, `MistakeLibraryService`, `ReviewScheduler`, and `TrainingAnswerEvaluator` (`lib/features/training/services/`) extracting verified positions from local `GameAnalysis` records, filtering/sorting mistakes, computing deterministic spaced-review schedules, and evaluating exact/MultiPV/live-engine candidate moves with tolerance.
+- Dedicated **Training** navigation tab (`/training`, `/training/mistakes`, `/training/session`, `/training/progress`) in `ResponsiveShell` & `app_router.dart`, plus `?ply=N` deep-link support into `GameAnalyzerScreen`.
+- `TrainingCenterScreen`, `MistakeLibraryScreen`, interactive `TrainingSessionScreen` (with side-to-move `ChessboardWidget` legal move input, pawn promotion picker, hidden answer before attempt, constructive feedback, and session summary), and `TrainingProgressScreen` (`fl_chart` activity chart & category accuracy).
+- Hive CE `training_box` persistence (`TrainingRepository`) and `BackupService` export/restore compatibility without modifying imported PGNs.
+- Phase 5 test suites (`test/training/training_services_test.dart`, `test/training/training_screens_test.dart`, expanded `test/backup_service_test.dart`) and updated documentation.
+
+## Milestone 3.4 — Complete Game Analyzer Interface (Phase 4) (`feature/game-import-foundation`, 2026-12-07)
+### Added
+- Responsive desktop/web (`>= 960px` multi-panel) and mobile (`< 960px` tabbed board-first) `GameAnalyzerScreen` (`lib/features/analysis/screens/game_analyzer_screen.dart`).
+- Read-only `ChessboardWidget` + custom vector Staunton `ChessPieceWidget` (`chess_piece_painter.dart`) with flip orientation, move/arrow overlays, check highlights, and `dartchess_webok` legal target dots.
+- Synchronized `EvaluationBar`, interactive `fl_chart` `EvaluationGraph`, accessible `MoveClassificationBadge` (`!!`, `!`, `★`, `+`, `•`, `?!`, `?`, `??`, `✕`, `→`) + `MoveListPanel`, `MoveDetailsPanel` with PV `Explore Line` variation stepping, `GameSummaryHeader` with accuracy & critical moment chips, and `AnalyzerControlsBar`.
+- Deep-linkable `/analyzer/:gameId` GoRouter route and contextual `View Analysis` / `Resume Analysis` / `Open Analyzer` entry points in `GameDetailScreen`.
+- Comprehensive Phase 4 widget & navigation tests (`test/analysis/game_analyzer_screen_test.dart`).
+
+## Milestone 3.3 — Move Classification Engine (Phase 3) (`feature/game-import-foundation`, 2026-12-07)
+### Added
+- `EvaluationComparisonService` (`evaluation_normalizer.dart`) for independent White/Black centipawn loss, signed deltas, forced-mate flags, and `OutcomeProspect` shifts.
+- `MoveClassification.forced` (1-legal-move precedence before `brilliant`/blunder tiers), near-equal uncertainty protection, and tightened `missedWin` vs `blunder` separation in `MoveClassifier`.
+- Enriched `MoveAnalysis` (with `gameId`, `positionIndex`, forced mate flags, outcome shift, PV, depth, explanation), `GameInsights`, and `CriticalMoment` models (`game_insights.dart`).
+- `AccuracyCalculator` (documented logistic win-probability + exponential curve with explicit proprietary disclaimer), `GameInsightsService`, and rule-based `MoveExplanationService`.
+- Deterministic `analysisId` (`GameAnalysis` schema v2), multi-config `AnalysisRepository` variant history without duplicates, and optional analysis export/restore in `BackupService`.
+- Expanded tests (`accuracy_and_insights_test.dart`, `evaluation_normalizer_test.dart`, `move_classifier_test.dart`, `analysis_model_repository_test.dart`, `backup_service_test.dart`) and updated `docs/GAME_ANALYZER.md`.
+
+## Milestone 3.2 — PGN-to-Position Pipeline (Phase 2) (`feature/game-import-foundation`, 2026-12-07)
+### Added
+- `PgnReplayService` (`lib/features/analysis/services/pgn_replay_service.dart`), typed `PgnReplayException` hierarchy (`pgn_replay_exceptions.dart`), `GamePosition`, and `GamePositionSequence` models for deterministic mainline replay with comments, NAGs, variations, custom starting FENs, and strict variant/token/legality validation.
+- Indexed sequential pipeline `GameAnalysisPipeline.analyzePositionSequence` (`PositionAnalysisEntry`, `PositionSequenceAnalysisResult`) with FEN verification, optional `maxTotalDurationMs`, live depth/eval forwarding, ETA estimation, and `AnalysisCheckpoint` pause/resume support via `AnalysisRepository` and `AnalysisController`.
+- `test/analysis/pgn_replay_service_test.dart` and expanded `test/analysis/game_analysis_pipeline_test.dart` (including `UciProtocolDriver` integration test), plus updated `docs/GAME_ANALYZER.md`.
+
+## Milestone 3.1 — Stockfish Engine Foundation Hardening (`feature/game-import-foundation`, 2026-12-07)
+### Added
+- Expanded engine interface `ChessEngineService` (`typedef ChessEngine = ChessEngineService;`) with `isAvailable()`, `sendCommand()`, `newGame()`, `setPosition()`, `evaluatePosition()`, and `progressStream`.
+- Dedicated typed engine exceptions in `lib/features/analysis/exceptions/engine_exceptions.dart` (`EngineException`, `EngineUnavailableException`, `EngineInitializationException`, `EngineTimeoutException`, `EngineCancelledException`, `InvalidFenException`, `ConcurrentAnalysisException`).
+- `EngineEvaluation` and `EngineAnalysisProgress` (`EngineSearchStatus`) models keeping `centipawnScore` and `mateScore` strictly separate under White-positive normalization.
+- `dartchess_webok` FEN validation in `UciProtocolDriver`, concurrent init/search guards, live `progressStream` emission, and post-`stop()` `isready`/`readyok` fence against stale `bestmove` leakage.
+- Comprehensive engine unit suite (`test/analysis/chess_engine_service_test.dart`) and architecture/protocol documentation (`docs/GAME_ANALYZER.md`).
+
 ## Milestone 3 — Game Analyzer Foundation (`feature/game-import-foundation`, 2026-12-07)
 ### Added
 - Cross-platform local Stockfish 19 engine abstraction (`ChessEngine`, `UciOutputParser`, `UciProtocolDriver`, conditional `engine_factory`):

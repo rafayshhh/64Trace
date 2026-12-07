@@ -33,6 +33,11 @@ const _destinations = [
     selectedIcon: Icons.history_rounded,
   ),
   NavDestination(
+    label: 'Training',
+    icon: Icons.school_outlined,
+    selectedIcon: Icons.school_rounded,
+  ),
+  NavDestination(
     label: 'Ratings',
     icon: Icons.show_chart_outlined,
     selectedIcon: Icons.show_chart_rounded,

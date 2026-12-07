@@ -4,13 +4,16 @@ import 'dart:io';
 import 'package:multistockfish/multistockfish.dart';
 
 import '../../../core/errors/app_failure.dart';
+import '../exceptions/engine_exceptions.dart';
+import '../models/engine_analysis_progress.dart';
 import '../models/engine_configuration.dart';
+import '../models/engine_evaluation.dart';
 import '../models/position_evaluation.dart';
 import 'chess_engine.dart';
 import 'uci_protocol_driver.dart';
 
 /// Native Stockfish 19 engine backed by `multistockfish` (Android & iOS).
-class AndroidStockfishEngine implements ChessEngine {
+class AndroidStockfishEngine implements ChessEngineService {
   Stockfish? _stockfish;
   late final UciProtocolDriver _driver = UciProtocolDriver(
     sendCommand: _sendLine,
@@ -23,7 +26,9 @@ class AndroidStockfishEngine implements ChessEngine {
   void _sendLine(String command) {
     final sf = _stockfish;
     if (sf == null || sf.state.value != StockfishState.ready) {
-      throw const EngineFailure('Native Stockfish is not ready.');
+      throw const EngineInitializationException(
+        'Native Stockfish is not ready.',
+      );
     }
     sf.stdin = command;
   }
@@ -60,10 +65,21 @@ class AndroidStockfishEngine implements ChessEngine {
   Stream<EngineStatus> get statusStream => _driver.statusStream;
 
   @override
+  Stream<EngineAnalysisProgress> get progressStream => _driver.progressStream;
+
+  @override
+  Future<bool> isAvailable() async => Platform.isAndroid || Platform.isIOS;
+
+  @override
   Future<void> initialize() async {
     if (_driver.status == EngineStatus.ready) return;
-    if (!Platform.isAndroid && !Platform.isIOS) {
-      throw const EngineFailure(
+    if (_driver.status == EngineStatus.initializing) {
+      throw const ConcurrentAnalysisException(
+        'Native Stockfish initialization is already in progress.',
+      );
+    }
+    if (!await isAvailable()) {
+      throw const EngineUnavailableException(
         'Native Stockfish engine is only bundled for Android and iOS.',
       );
     }
@@ -76,11 +92,32 @@ class AndroidStockfishEngine implements ChessEngine {
       sf.state.addListener(_onNativeStateChanged);
       await _driver.completeHandshake();
     } on AppFailure {
+      await _disposeNative();
       rethrow;
     } catch (e) {
+      await _disposeNative();
       _driver.handleTransportError('Failed to start native Stockfish: $e');
-      throw EngineFailure('Failed to start native Stockfish: $e');
+      throw EngineInitializationException(
+        'Failed to start native Stockfish: $e',
+      );
     }
+  }
+
+  @override
+  Future<void> sendCommand(String command) => _driver.sendCommand(command);
+
+  @override
+  Future<void> newGame() => _driver.newGame();
+
+  @override
+  Future<void> setPosition(String fen) => _driver.setPosition(fen);
+
+  @override
+  Future<EngineEvaluation> evaluatePosition(
+    String fen,
+    EngineConfiguration config,
+  ) {
+    return _driver.evaluatePosition(fen, config);
   }
 
   @override
