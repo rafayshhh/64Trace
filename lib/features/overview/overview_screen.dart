@@ -6,10 +6,14 @@ import '../../core/constants/app_constants.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/status_badge.dart';
+import '../../data/models/chess_game.dart';
 import '../../data/models/linked_account.dart';
+import '../../data/services/contribution_aggregator.dart';
 import '../accounts/account_controller.dart';
 import '../accounts/connect_account_dialog.dart';
+import '../games/game_detail_screen.dart';
 import '../imports/import_controller.dart';
+import '../imports/import_games_sheet.dart';
 
 class OverviewScreen extends ConsumerWidget {
   const OverviewScreen({super.key});
@@ -165,6 +169,71 @@ class OverviewScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ActivitySummaryCard extends StatelessWidget {
+  const _ActivitySummaryCard({required this.games});
+
+  final List<ChessGame> games;
+
+  @override
+  Widget build(BuildContext context) {
+    if (games.isEmpty) {
+      return const AppCard(
+        child: EmptyStateView(
+          icon: Icons.grid_on_rounded,
+          title: 'No activity recorded yet',
+          description: 'Import your Chess.com or Lichess games to see your daily, weekly, and yearly activity.',
+        ),
+      );
+    }
+
+    final now = DateTime.now();
+    final summary = const ContributionAggregator().aggregate(
+      games,
+      year: now.year,
+    );
+    final decided = summary.wins + summary.losses + summary.draws;
+    final winPct = decided > 0 ? ((summary.wins / decided) * 100).round() : 0;
+
+    return AppCard(
+      child: Wrap(
+        spacing: AppSpacing.xl,
+        runSpacing: AppSpacing.md,
+        children: [
+          _MetricItem(
+            label: '${now.year} Games',
+            value: '${summary.totalGames}',
+          ),
+          _MetricItem(label: 'Active Days', value: '${summary.activeDays}'),
+          _MetricItem(
+            label: 'W / L / D',
+            value: '${summary.wins} / ${summary.losses} / ${summary.draws}',
+          ),
+          _MetricItem(label: 'Win Rate', value: '$winPct%'),
+        ],
+      ),
+    );
+  }
+}
+
+class _MetricItem extends StatelessWidget {
+  const _MetricItem({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: 2),
+        Text(value, style: Theme.of(context).textTheme.titleLarge),
+      ],
     );
   }
 }
