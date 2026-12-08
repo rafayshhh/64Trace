@@ -282,9 +282,7 @@ class ChessboardWidget extends StatelessWidget {
                                             width: squareSize * 0.28,
                                             height: squareSize * 0.28,
                                             decoration: BoxDecoration(
-                                              color: Colors.black.withValues(
-                                                alpha: 0.28,
-                                              ),
+                                              color: boardTheme.legalMoveColor,
                                               shape: BoxShape.circle,
                                             ),
                                           )

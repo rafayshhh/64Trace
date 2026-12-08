@@ -1,3 +1,4 @@
+import 'package:dartchess_webok/dartchess_webok.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +7,7 @@ import '../../app/theme/app_tokens.dart';
 import '../../core/feedback/haptic_service.dart';
 import '../../core/feedback/sound_service.dart';
 import '../../core/widgets/app_card.dart';
+import '../analysis/widgets/chess_piece_painter.dart';
 import '../analysis/widgets/chessboard_widget.dart';
 import 'app_theme_controller.dart';
 import 'board_theme.dart';
@@ -176,36 +178,105 @@ class BoardThemeScreen extends ConsumerWidget {
             runSpacing: AppSpacing.sm,
             children: BoardThemePreset.values.map((preset) {
               final selected = boardCustom.boardTheme == preset;
-              return ChoiceChip(
-                selected: selected,
-                avatar: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        color: preset.lightSquare,
-                        borderRadius: const BorderRadius.horizontal(
-                          left: Radius.circular(2),
-                        ),
-                      ),
-                    ),
-                    Container(
-                      width: 8,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        color: preset.darkSquare,
-                        borderRadius: const BorderRadius.horizontal(
-                          right: Radius.circular(2),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                label: Text(preset.displayName),
-                onSelected: (_) => boardController.update(
+              return InkWell(
+                onTap: () => boardController.update(
                   boardCustom.copyWith(boardTheme: preset),
+                ),
+                borderRadius: BorderRadius.circular(AppRadii.md),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  width: 108,
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: palette.bgSurface,
+                    borderRadius: BorderRadius.circular(AppRadii.md),
+                    border: Border.all(
+                      color: selected ? palette.accent : palette.borderSubtle,
+                      width: selected ? 2 : 1,
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Column(
+                            children: [
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Container(
+                                        color: preset.lightSquare,
+                                        child: Center(
+                                          child: ChessPieceWidget(
+                                            piece: const Piece(
+                                              color: Side.white,
+                                              role: Role.knight,
+                                            ),
+                                            size: 18,
+                                            pieceTheme: boardCustom.pieceTheme,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Container(
+                                        color: preset.darkSquare,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Container(
+                                        color: preset.darkSquare,
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Container(
+                                        color: preset.lightSquare,
+                                        child: Center(
+                                          child: ChessPieceWidget(
+                                            piece: const Piece(
+                                              color: Side.black,
+                                              role: Role.king,
+                                            ),
+                                            size: 18,
+                                            pieceTheme: boardCustom.pieceTheme,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        preset.displayName,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: selected
+                              ? palette.accent
+                              : palette.textPrimary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
                 ),
               );
             }).toList(),
@@ -224,11 +295,64 @@ class BoardThemeScreen extends ConsumerWidget {
             runSpacing: AppSpacing.sm,
             children: PieceThemePreset.values.map((preset) {
               final selected = boardCustom.pieceTheme == preset;
-              return ChoiceChip(
-                selected: selected,
-                label: Text(preset.displayName),
-                onSelected: (_) => boardController.update(
+              return InkWell(
+                onTap: () => boardController.update(
                   boardCustom.copyWith(pieceTheme: preset),
+                ),
+                borderRadius: BorderRadius.circular(AppRadii.md),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  width: 118,
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: palette.bgSurface,
+                    borderRadius: BorderRadius.circular(AppRadii.md),
+                    border: Border.all(
+                      color: selected ? palette.accent : palette.borderSubtle,
+                      width: selected ? 2 : 1,
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ChessPieceWidget(
+                            piece: const Piece(
+                              color: Side.white,
+                              role: Role.knight,
+                            ),
+                            size: 26,
+                            pieceTheme: preset,
+                          ),
+                          const SizedBox(width: 4),
+                          ChessPieceWidget(
+                            piece: const Piece(
+                              color: Side.black,
+                              role: Role.queen,
+                            ),
+                            size: 26,
+                            pieceTheme: preset,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        preset.displayName,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: selected
+                              ? palette.accent
+                              : palette.textPrimary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
                 ),
               );
             }).toList(),
