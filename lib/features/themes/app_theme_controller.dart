@@ -20,6 +20,11 @@ class AppThemePreferences {
     this.reducedMotion = false,
     this.confirmDestructiveActions = true,
     this.onboardingCompleted = false,
+    this.hapticsEnabled = true,
+    this.soundEnabled = false,
+    this.boardSoundsEnabled = true,
+    this.uiSoundsEnabled = true,
+    this.surfaceTextureEnabled = true,
   });
 
   final AppThemePreset themePreset;
@@ -28,6 +33,11 @@ class AppThemePreferences {
   final bool reducedMotion;
   final bool confirmDestructiveActions;
   final bool onboardingCompleted;
+  final bool hapticsEnabled;
+  final bool soundEnabled;
+  final bool boardSoundsEnabled;
+  final bool uiSoundsEnabled;
+  final bool surfaceTextureEnabled;
 
   AppThemePreferences copyWith({
     AppThemePreset? themePreset,
@@ -36,6 +46,11 @@ class AppThemePreferences {
     bool? reducedMotion,
     bool? confirmDestructiveActions,
     bool? onboardingCompleted,
+    bool? hapticsEnabled,
+    bool? soundEnabled,
+    bool? boardSoundsEnabled,
+    bool? uiSoundsEnabled,
+    bool? surfaceTextureEnabled,
   }) {
     return AppThemePreferences(
       themePreset: themePreset ?? this.themePreset,
@@ -45,6 +60,12 @@ class AppThemePreferences {
       confirmDestructiveActions:
           confirmDestructiveActions ?? this.confirmDestructiveActions,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+      hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
+      soundEnabled: soundEnabled ?? this.soundEnabled,
+      boardSoundsEnabled: boardSoundsEnabled ?? this.boardSoundsEnabled,
+      uiSoundsEnabled: uiSoundsEnabled ?? this.uiSoundsEnabled,
+      surfaceTextureEnabled:
+          surfaceTextureEnabled ?? this.surfaceTextureEnabled,
     );
   }
 
@@ -55,6 +76,11 @@ class AppThemePreferences {
     'reducedMotion': reducedMotion,
     'confirmDestructiveActions': confirmDestructiveActions,
     'onboardingCompleted': onboardingCompleted,
+    'hapticsEnabled': hapticsEnabled,
+    'soundEnabled': soundEnabled,
+    'boardSoundsEnabled': boardSoundsEnabled,
+    'uiSoundsEnabled': uiSoundsEnabled,
+    'surfaceTextureEnabled': surfaceTextureEnabled,
   };
 
   factory AppThemePreferences.fromJson(Map<String, dynamic> json) {
@@ -75,6 +101,11 @@ class AppThemePreferences {
       confirmDestructiveActions:
           json['confirmDestructiveActions'] as bool? ?? true,
       onboardingCompleted: json['onboardingCompleted'] as bool? ?? false,
+      hapticsEnabled: json['hapticsEnabled'] as bool? ?? true,
+      soundEnabled: json['soundEnabled'] as bool? ?? false,
+      boardSoundsEnabled: json['boardSoundsEnabled'] as bool? ?? true,
+      uiSoundsEnabled: json['uiSoundsEnabled'] as bool? ?? true,
+      surfaceTextureEnabled: json['surfaceTextureEnabled'] as bool? ?? true,
     );
   }
 
@@ -141,6 +172,21 @@ class AppThemeController extends StateNotifier<AppThemePreferences> {
 
   Future<void> setOnboardingCompleted(bool completed) =>
       update(state.copyWith(onboardingCompleted: completed));
+
+  Future<void> setHapticsEnabled(bool value) =>
+      update(state.copyWith(hapticsEnabled: value));
+
+  Future<void> setSoundEnabled(bool value) =>
+      update(state.copyWith(soundEnabled: value));
+
+  Future<void> setBoardSoundsEnabled(bool value) =>
+      update(state.copyWith(boardSoundsEnabled: value));
+
+  Future<void> setUiSoundsEnabled(bool value) =>
+      update(state.copyWith(uiSoundsEnabled: value));
+
+  Future<void> setSurfaceTextureEnabled(bool value) =>
+      update(state.copyWith(surfaceTextureEnabled: value));
 
   Future<void> resetToDefaults() => update(
     AppThemePreferences(onboardingCompleted: state.onboardingCompleted),

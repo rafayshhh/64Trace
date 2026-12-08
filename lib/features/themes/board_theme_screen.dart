@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_tokens.dart';
+import '../../core/feedback/haptic_service.dart';
+import '../../core/feedback/sound_service.dart';
 import '../../core/widgets/app_card.dart';
 import '../analysis/widgets/chessboard_widget.dart';
 import 'app_theme_controller.dart';
@@ -343,6 +345,77 @@ class BoardThemeScreen extends ConsumerWidget {
                   value: themePrefs.confirmDestructiveActions,
                   onChanged: themeController.setConfirmDestructiveActions,
                 ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Subtle Surface Texture'),
+                  subtitle: const Text(
+                    'Add restrained depth to cards and panels',
+                  ),
+                  value: themePrefs.surfaceTextureEnabled,
+                  onChanged: themeController.setSurfaceTextureEnabled,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+
+          // 8. Haptics & Sound
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Haptics & Sound',
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Haptic Feedback'),
+                  subtitle: const Text(
+                    'Subtle tactile response on piece selection and moves',
+                  ),
+                  value: themePrefs.hapticsEnabled,
+                  onChanged: (v) async {
+                    await themeController.setHapticsEnabled(v);
+                    if (v) {
+                      await ref.read(hapticServiceProvider).lightSelection();
+                    }
+                  },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Sound Effects'),
+                  subtitle: const Text(
+                    'Restrained system audio for moves and UI actions',
+                  ),
+                  value: themePrefs.soundEnabled,
+                  onChanged: themeController.setSoundEnabled,
+                ),
+                if (themePrefs.soundEnabled) ...[
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Chessboard Sounds'),
+                    value: themePrefs.boardSoundsEnabled,
+                    onChanged: themeController.setBoardSoundsEnabled,
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Interface Sounds'),
+                    value: themePrefs.uiSoundsEnabled,
+                    onChanged: themeController.setUiSoundsEnabled,
+                  ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: () =>
+                          ref.read(soundServiceProvider).playPreview(),
+                      icon: const Icon(Icons.volume_up_outlined, size: 18),
+                      label: const Text('Preview Sound'),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
