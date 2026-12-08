@@ -9,6 +9,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/widgets/app_card.dart';
 import '../../data/models/linked_account.dart';
 import '../../data/services/backup_service.dart';
+import '../themes/app_theme_controller.dart';
 import '../accounts/account_controller.dart';
 import '../accounts/connect_account_dialog.dart';
 import '../imports/import_controller.dart';
@@ -19,7 +20,9 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accounts = ref.watch(accountsControllerProvider);
-    final themeMode = ref.watch(themeModeProvider);
+    final themeMode = ref.watch(
+      appThemePreferencesProvider.select((p) => p.themeMode),
+    );
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -191,14 +194,9 @@ class SettingsScreen extends ConsumerWidget {
                   value: themeMode == ThemeMode.dark,
                   onChanged: (isDark) {
                     final next = isDark ? ThemeMode.dark : ThemeMode.light;
-                    ref.read(themeModeProvider.notifier).state = next;
                     ref
-                        .read(localStorageProvider)
-                        .settingsBox
-                        .put(
-                          AppConstants.themeModeKey,
-                          isDark ? 'dark' : 'light',
-                        );
+                        .read(appThemePreferencesProvider.notifier)
+                        .setThemeMode(next);
                   },
                 ),
                 const Divider(),
