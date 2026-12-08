@@ -143,11 +143,11 @@ class ChessboardWidget extends StatelessWidget {
 
                         Color? highlightOverlay;
                         if (isSelected) {
-                          highlightOverlay = const Color(0x663B82F6);
+                          highlightOverlay = boardTheme.selectedSquareHighlight;
                         } else if (isLastSquare) {
                           highlightOverlay = isVariationMode
                               ? const Color(0x5538BDF8)
-                              : const Color(0x5522C55E);
+                              : boardTheme.lastMoveHighlight;
                         }
 
                         final showRankCoord = showCoordinates && col == 0;

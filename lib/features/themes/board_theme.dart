@@ -79,6 +79,26 @@ enum BoardThemePreset {
     BoardThemePreset.traceSignature => const Color(0xFFD6E5DC),
   };
 
+  Color get lastMoveHighlight => switch (this) {
+    BoardThemePreset.blue ||
+    BoardThemePreset.midnight => const Color(0x5538BDF8),
+    BoardThemePreset.brown ||
+    BoardThemePreset.walnut => const Color(0x55F59E0B),
+    _ => const Color(0x5522C55E),
+  };
+
+  Color get selectedSquareHighlight => switch (this) {
+    BoardThemePreset.blue ||
+    BoardThemePreset.midnight => const Color(0x660EA5E9),
+    _ => const Color(0x663B82F6),
+  };
+
+  Color get legalMoveColor => const Color(0x47000000);
+
+  Color get checkHighlightColor => const Color(0x88EF4444);
+
+  Color get boardBorderColor => darkSquare.withValues(alpha: 0.7);
+
   static BoardThemePreset fromName(String? name) {
     return switch (name) {
       'classicGreen' => BoardThemePreset.green,
