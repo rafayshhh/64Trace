@@ -100,15 +100,17 @@ class _ChessPiecePainter extends CustomPainter {
     final strokePaint = Paint()
       ..color = strokeColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.2
+      ..strokeWidth = strokeWidth
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round
       ..isAntiAlias = true;
 
     final detailPaint = Paint()
-      ..color = accentStroke
+      ..color = pieceTheme == PieceThemePreset.minimal
+          ? Colors.transparent
+          : accentStroke
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
+      ..strokeWidth = pieceTheme == PieceThemePreset.minimal ? 0.0 : 2.2
       ..strokeCap = StrokeCap.round
       ..isAntiAlias = true;
 
@@ -125,6 +127,32 @@ class _ChessPiecePainter extends CustomPainter {
         _drawQueen(canvas, fillPaint, strokePaint, detailPaint);
       case Role.king:
         _drawKing(canvas, fillPaint, strokePaint, detailPaint);
+    }
+
+    if (pieceTheme == PieceThemePreset.glass) {
+      final sheen = Paint()
+        ..color = Colors.white.withValues(alpha: isWhite ? 0.35 : 0.18)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round;
+      canvas.drawArc(
+        const Rect.fromLTWH(32, 24, 36, 36),
+        3.4,
+        1.4,
+        false,
+        sheen,
+      );
+    } else if (pieceTheme == PieceThemePreset.tournament) {
+      canvas.drawLine(
+        const Offset(24, 83),
+        const Offset(76, 83),
+        detailPaint..strokeWidth = 2.6,
+      );
+    } else if (pieceTheme == PieceThemePreset.traceSignature) {
+      final dot = Paint()
+        ..color = const Color(0xFF22C55E)
+        ..style = PaintingStyle.fill;
+      canvas.drawCircle(const Offset(50, 79), 2.8, dot);
     }
 
     canvas.restore();
