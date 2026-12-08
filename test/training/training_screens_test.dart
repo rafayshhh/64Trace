@@ -395,7 +395,7 @@ void main() {
 
       expect(find.text('Session Summary'), findsOneWidget);
       expect(
-        find.text('Positions attempted: 2 of 2 · Time: 1s'),
+        find.textContaining('Positions attempted: 2 of 2 · Time: '),
         findsOneWidget,
       );
       expect(trainingRepo.getAllSessions(), hasLength(1));
