@@ -59,7 +59,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (widget.isReplay && context.canPop()) {
       context.pop();
     } else {
-      context.go('/');
+      context.go('/overview');
     }
   }
 
@@ -84,17 +84,27 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     });
 
     try {
-      await ref
+      final ok = await ref
           .read(accountsControllerProvider.notifier)
           .connect(platform, username);
       if (!mounted) return;
-      setState(() {
-        if (platform == ChessPlatform.chessCom) {
-          _chessComSuccess = 'Connected @$username';
-        } else {
-          _lichessSuccess = 'Connected @$username';
-        }
-      });
+      if (ok) {
+        setState(() {
+          if (platform == ChessPlatform.chessCom) {
+            _chessComSuccess = 'Connected @$username';
+          } else {
+            _lichessSuccess = 'Connected @$username';
+          }
+        });
+      } else {
+        setState(() {
+          if (platform == ChessPlatform.chessCom) {
+            _chessComError = 'Could not connect Chess.com @$username.';
+          } else {
+            _lichessError = 'Could not connect Lichess @$username.';
+          }
+        });
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {

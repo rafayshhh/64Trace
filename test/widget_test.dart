@@ -26,6 +26,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Every game leaves a trace.'), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Welcome to 64Trace'), findsOneWidget);
     expect(find.text('Not connected'), findsNWidgets(2));
 

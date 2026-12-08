@@ -28,6 +28,7 @@ class Trace64App extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themePrefs = ref.watch(appThemePreferencesProvider);
+    final router = ref.watch(appRouterProvider);
 
     return MaterialApp.router(
       title: AppConstants.appName,
@@ -45,7 +46,7 @@ class Trace64App extends ConsumerWidget {
         reducedMotion: themePrefs.reducedMotion,
       ),
       themeMode: themePrefs.themeMode,
-      routerConfig: appRouter,
+      routerConfig: router,
     );
   }
 }

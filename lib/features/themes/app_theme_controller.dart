@@ -100,6 +100,14 @@ class AppThemeController extends StateNotifier<AppThemePreferences> {
     }
     final raw = storage.settingsBox.get(_appThemePrefsKey);
     if (raw == null || raw.isEmpty) {
+      final legacyMode = storage.settingsBox.get(AppConstants.themeModeKey);
+      if (legacyMode != null && legacyMode.isNotEmpty) {
+        final mode = ThemeMode.values.firstWhere(
+          (e) => e.name == legacyMode,
+          orElse: () => ThemeMode.dark,
+        );
+        return AppThemePreferences(themeMode: mode);
+      }
       return const AppThemePreferences();
     }
     try {

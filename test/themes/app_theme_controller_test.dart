@@ -63,4 +63,16 @@ void main() {
     expect(restored.reducedMotion, isTrue);
     expect(restored.onboardingCompleted, isTrue);
   });
+
+  test('AppThemeController migrates legacy theme_mode key safely', () async {
+    await storage.settingsBox.put(AppConstants.themeModeKey, 'light');
+    final container = ProviderContainer(
+      overrides: [localStorageProvider.overrideWithValue(storage)],
+    );
+    addTearDown(container.dispose);
+
+    final prefs = container.read(appThemePreferencesProvider);
+    expect(prefs.themeMode, ThemeMode.light);
+    expect(prefs.themePreset, AppThemePreset.traceDefault);
+  });
 }

@@ -1,28 +1,39 @@
 import 'package:dartchess_webok/dartchess_webok.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../themes/board_theme.dart';
+
 /// Vector Staunton-inspired chess piece widget rendered natively via [CustomPainter]
 /// for crisp scaling across mobile, desktop, Web CanvasKit, and Wasm targets.
 class ChessPieceWidget extends StatelessWidget {
-  const ChessPieceWidget({super.key, required this.piece, this.size = 44});
+  const ChessPieceWidget({
+    super.key,
+    required this.piece,
+    this.size = 44,
+    this.pieceTheme = PieceThemePreset.classicStaunton,
+  });
 
   final Piece piece;
   final double size;
+  final PieceThemePreset pieceTheme;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(painter: _ChessPiecePainter(piece: piece)),
+      child: CustomPaint(
+        painter: _ChessPiecePainter(piece: piece, pieceTheme: pieceTheme),
+      ),
     );
   }
 }
 
 class _ChessPiecePainter extends CustomPainter {
-  const _ChessPiecePainter({required this.piece});
+  const _ChessPiecePainter({required this.piece, required this.pieceTheme});
 
   final Piece piece;
+  final PieceThemePreset pieceTheme;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -31,15 +42,55 @@ class _ChessPiecePainter extends CustomPainter {
     canvas.scale(s / 100.0, s / 100.0);
 
     final isWhite = piece.color == Side.white;
-    final fillColor = isWhite
-        ? const Color(0xFFF8FAFC)
-        : const Color(0xFF131720);
-    final strokeColor = isWhite
-        ? const Color(0xFF1E293B)
-        : const Color(0xFFE2E8F0);
-    final accentStroke = isWhite
-        ? const Color(0xFF334155)
-        : const Color(0xFF94A3B8);
+    final (
+      fillColor,
+      strokeColor,
+      accentStroke,
+      strokeWidth,
+    ) = switch (pieceTheme) {
+      PieceThemePreset.classicStaunton => (
+        isWhite ? const Color(0xFFF8FAFC) : const Color(0xFF131720),
+        isWhite ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+        isWhite ? const Color(0xFF334155) : const Color(0xFF94A3B8),
+        3.6,
+      ),
+      PieceThemePreset.modern => (
+        isWhite ? const Color(0xFFFFFFFF) : const Color(0xFF1F2937),
+        isWhite ? const Color(0xFF374151) : const Color(0xFFD1D5DB),
+        isWhite ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF),
+        2.8,
+      ),
+      PieceThemePreset.minimal => (
+        isWhite ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
+        isWhite ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+        isWhite ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+        2.2,
+      ),
+      PieceThemePreset.neo => (
+        isWhite ? const Color(0xFFF8FAFC) : const Color(0xFF111827),
+        isWhite ? const Color(0xFF0F172A) : const Color(0xFFF9FAFB),
+        isWhite ? const Color(0xFF1E293B) : const Color(0xFFE5E7EB),
+        5.0,
+      ),
+      PieceThemePreset.tournament => (
+        isWhite ? const Color(0xFFFFFBEB) : const Color(0xFF292524),
+        isWhite ? const Color(0xFF44403C) : const Color(0xFFE7E5E4),
+        isWhite ? const Color(0xFF78716C) : const Color(0xFFA8A29E),
+        3.8,
+      ),
+      PieceThemePreset.glass => (
+        isWhite ? const Color(0xCCF8FAFC) : const Color(0xCC1E293B),
+        isWhite ? const Color(0xFF38BDF8) : const Color(0xFF7DD3FC),
+        isWhite ? const Color(0xFF0284C7) : const Color(0xFFBAE6FD),
+        3.0,
+      ),
+      PieceThemePreset.traceSignature => (
+        isWhite ? const Color(0xFFF0FDF4) : const Color(0xFF052E16),
+        isWhite ? const Color(0xFF14532D) : const Color(0xFF4ADE80),
+        isWhite ? const Color(0xFF16A34A) : const Color(0xFF22C55E),
+        3.8,
+      ),
+    };
 
     final fillPaint = Paint()
       ..color = fillColor
@@ -238,6 +289,6 @@ class _ChessPiecePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ChessPiecePainter oldDelegate) {
-    return oldDelegate.piece != piece;
+    return oldDelegate.piece != piece || oldDelegate.pieceTheme != pieceTheme;
   }
 }

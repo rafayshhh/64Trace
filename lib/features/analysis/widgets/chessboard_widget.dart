@@ -24,7 +24,12 @@ class ChessboardWidget extends StatelessWidget {
     this.allowSideToMoveInteraction = false,
     this.onLegalMoveSelected,
     this.boardTheme = BoardThemePreset.traceSignature,
+    this.pieceTheme = PieceThemePreset.classicStaunton,
     this.showCoordinates = true,
+    this.showLegalMoves = true,
+    this.highlightLastMove = true,
+    this.highlightSelectedSquare = true,
+    this.animatePieces = true,
   });
 
   final String fen;
@@ -35,7 +40,12 @@ class ChessboardWidget extends StatelessWidget {
   final Square? selectedSquare;
   final ValueChanged<Square>? onSquareTap;
   final BoardThemePreset boardTheme;
+  final PieceThemePreset pieceTheme;
   final bool showCoordinates;
+  final bool showLegalMoves;
+  final bool highlightLastMove;
+  final bool highlightSelectedSquare;
+  final bool animatePieces;
 
   /// When true alongside [onLegalMoveSelected], restricts piece selection and
   /// move submission strictly to legal moves for the side to move in [fen].
@@ -114,9 +124,13 @@ class ChessboardWidget extends StatelessWidget {
 
                         final isLightSquare = (rank + file).isOdd;
                         final piece = board.pieceAt(sq);
-                        final isLastSquare = sq == lastFrom || sq == lastTo;
-                        final isSelected = sq == selectedSquare;
-                        final isLegalDot = legalTargets.has(sq);
+                        final isLastSquare =
+                            highlightLastMove &&
+                            (sq == lastFrom || sq == lastTo);
+                        final isSelected =
+                            highlightSelectedSquare && sq == selectedSquare;
+                        final isLegalDot =
+                            showLegalMoves && legalTargets.has(sq);
                         final isInCheck = sq == checkKingSquare;
 
                         final baseColor = isLightSquare
@@ -217,6 +231,7 @@ class ChessboardWidget extends StatelessWidget {
                                     child: ChessPieceWidget(
                                       piece: piece,
                                       size: squareSize * 0.84,
+                                      pieceTheme: pieceTheme,
                                     ),
                                   ),
                                 if (isLegalDot)
