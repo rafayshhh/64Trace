@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:dartchess_webok/dartchess_webok.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/app_motion.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../themes/board_theme.dart';
 import 'chess_piece_painter.dart';
@@ -228,11 +229,51 @@ class ChessboardWidget extends StatelessWidget {
                                   ),
                                 if (piece != null)
                                   Center(
-                                    child: ChessPieceWidget(
-                                      piece: piece,
-                                      size: squareSize * 0.84,
-                                      pieceTheme: pieceTheme,
-                                    ),
+                                    child:
+                                        animatePieces &&
+                                            lastFrom != null &&
+                                            sq == lastTo
+                                        ? TweenAnimationBuilder<Offset>(
+                                            key: ValueKey('${fen}_$sq'),
+                                            tween: Tween<Offset>(
+                                              begin: Offset(
+                                                ((flipped
+                                                            ? 7 - (lastFrom & 7)
+                                                            : (lastFrom & 7)) -
+                                                        col)
+                                                    .toDouble(),
+                                                ((flipped
+                                                            ? (lastFrom >> 3)
+                                                            : 7 -
+                                                                  (lastFrom >>
+                                                                      3)) -
+                                                        row)
+                                                    .toDouble(),
+                                              ),
+                                              end: Offset.zero,
+                                            ),
+                                            duration: AppMotion.short,
+                                            curve: AppMotion.standardCurve,
+                                            builder: (context, offset, child) {
+                                              return Transform.translate(
+                                                offset: Offset(
+                                                  offset.dx * squareSize,
+                                                  offset.dy * squareSize,
+                                                ),
+                                                child: child,
+                                              );
+                                            },
+                                            child: ChessPieceWidget(
+                                              piece: piece,
+                                              size: squareSize * 0.84,
+                                              pieceTheme: pieceTheme,
+                                            ),
+                                          )
+                                        : ChessPieceWidget(
+                                            piece: piece,
+                                            size: squareSize * 0.84,
+                                            pieceTheme: pieceTheme,
+                                          ),
                                   ),
                                 if (isLegalDot)
                                   Center(
