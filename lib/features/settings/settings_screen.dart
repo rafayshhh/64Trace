@@ -370,10 +370,12 @@ class _RestoreBackupDialogState extends ConsumerState<_RestoreBackupDialog> {
         storage: ref.read(localStorageProvider),
         gameRepository: ref.read(gameRepositoryProvider),
       );
-      if (_replaceExisting) {
-        await ref.read(accountsControllerProvider.notifier).clearAllLocalData();
-      }
-      final res = await service.restoreJsonBackup(_controller.text);
+      final res = await service.restoreJsonBackup(
+        _controller.text,
+        mode: _replaceExisting
+            ? BackupRestoreMode.replace
+            : BackupRestoreMode.merge,
+      );
       if (mounted) Navigator.of(context).pop();
       widget.onRestored(res);
     } catch (e) {

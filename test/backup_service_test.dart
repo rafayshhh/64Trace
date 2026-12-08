@@ -119,4 +119,63 @@ void main() {
       }
     },
   );
+
+  test(
+    'validateBackup rejects invalid JSON, bad schema, and wrong section types',
+    () async {
+      final tempDir = await Directory.systemTemp.createTemp('trace64_bkp_val_');
+      Hive.init(tempDir.path);
+      try {
+        await Hive.openBox<String>(AppConstants.accountsBox);
+        await Hive.openBox<String>(AppConstants.gamesBox);
+        await Hive.openBox<String>(AppConstants.analysisBox);
+        await Hive.openBox<String>(AppConstants.trainingBox);
+        await Hive.openBox<String>(AppConstants.importMetaBox);
+        await Hive.openBox<String>(AppConstants.settingsBox);
+        final storage = LocalStorageService();
+        final gameRepo = GameRepository(storage: storage);
+        final backupService = BackupService(
+          storage: storage,
+          gameRepository: gameRepo,
+        );
+
+        expect(() => backupService.validateBackup(''), throwsFormatException);
+        expect(
+          () => backupService.validateBackup('{bad'),
+          throwsFormatException,
+        );
+        expect(() => backupService.validateBackup('[]'), throwsFormatException);
+        expect(
+          () => backupService.validateBackup('{"schemaVersion": 0}'),
+          throwsFormatException,
+        );
+        expect(
+          () => backupService.validateBackup('{"schemaVersion": 999}'),
+          throwsFormatException,
+        );
+        expect(
+          () => backupService.validateBackup(
+            '{"schemaVersion": 1, "games": "not-a-list"}',
+          ),
+          throwsFormatException,
+        );
+
+        // Existing data is preserved on invalid Replace restore
+        await storage.accountsBox.put('chessCom', '{"username":"hikaru"}');
+        await expectLater(
+          () => backupService.restoreJsonBackup(
+            '{"schemaVersion": 999}',
+            mode: BackupRestoreMode.replace,
+          ),
+          throwsFormatException,
+        );
+        expect(storage.accountsBox.containsKey('chessCom'), isTrue);
+      } finally {
+        await Hive.close();
+        if (tempDir.existsSync()) {
+          await tempDir.delete(recursive: true);
+        }
+      }
+    },
+  );
 }
