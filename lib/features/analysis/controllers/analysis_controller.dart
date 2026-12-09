@@ -44,6 +44,7 @@ final savedGameAnalysisProvider = Provider.family<GameAnalysis?, String>((
   ref,
   gameId,
 ) {
+  ref.watch(localDataRevisionProvider);
   ref.watch(
     analysisControllerProvider.select(
       (s) => (s.status, s.analysis?.analysisId),
@@ -54,6 +55,7 @@ final savedGameAnalysisProvider = Provider.family<GameAnalysis?, String>((
 });
 
 final gameHasCheckpointProvider = Provider.family<bool, String>((ref, gameId) {
+  ref.watch(localDataRevisionProvider);
   ref.watch(
     analysisControllerProvider.select((s) => (s.status, s.completedPositions)),
   );

@@ -65,9 +65,10 @@ class YearlyRecapCache {
   void invalidate() => _reports.clear();
 }
 
-final yearlyRecapCacheProvider = Provider<YearlyRecapCache>(
-  (ref) => YearlyRecapCache(),
-);
+final yearlyRecapCacheProvider = Provider<YearlyRecapCache>((ref) {
+  ref.watch(localDataRevisionProvider);
+  return YearlyRecapCache();
+});
 
 final yearlyRecapReportProvider = Provider.family<YearlyRecapReport, int>((
   ref,

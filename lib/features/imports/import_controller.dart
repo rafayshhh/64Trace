@@ -18,6 +18,7 @@ final gameRepositoryProvider = Provider<GameRepository>((ref) {
 });
 
 final gamesListProvider = Provider<List<ChessGame>>((ref) {
+  ref.watch(localDataRevisionProvider);
   ref.watch(importControllerProvider);
   ref.watch(accountsControllerProvider);
   return ref.watch(gameRepositoryProvider).getAllGames();

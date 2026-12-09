@@ -168,6 +168,7 @@ class SettingsScreen extends ConsumerWidget {
                     await ref
                         .read(accountsControllerProvider.notifier)
                         .clearAllLocalData();
+                    ref.read(localDataRevisionProvider.notifier).state++;
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Local data cleared.')),
@@ -272,8 +273,7 @@ class SettingsScreen extends ConsumerWidget {
       context: context,
       builder: (_) => _RestoreBackupDialog(
         onRestored: (res) {
-          ref.invalidate(accountsControllerProvider);
-          ref.invalidate(gamesListProvider);
+          ref.read(localDataRevisionProvider.notifier).state++;
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(

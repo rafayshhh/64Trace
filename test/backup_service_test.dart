@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -178,4 +179,135 @@ void main() {
       }
     },
   );
+
+  test('replace restores settings exactly, removing old keys', () async {
+    final tempDir = await Directory.systemTemp.createTemp(
+      'trace64_bkp_replace_',
+    );
+    Hive.init(tempDir.path);
+    try {
+      await _openBackupBoxes();
+      final storage = LocalStorageService();
+      final service = BackupService(
+        storage: storage,
+        gameRepository: GameRepository(storage: storage),
+      );
+      await storage.settingsBox.put('old', 'stale');
+
+      final result = await service.restoreJsonBackup(
+        jsonEncode({
+          'schemaVersion': 1,
+          'settings': {'new': 'restored'},
+        }),
+        mode: BackupRestoreMode.replace,
+      );
+
+      expect(result.restoredSettings, 1);
+      expect(storage.settingsBox.toMap(), {'new': 'restored'});
+    } finally {
+      await Hive.close();
+      await tempDir.delete(recursive: true);
+    }
+  });
+
+  for (final mode in BackupRestoreMode.values) {
+    test('$mode rolls back every box when saving games fails', () async {
+      final tempDir = await Directory.systemTemp.createTemp(
+        'trace64_bkp_rollback_',
+      );
+      Hive.init(tempDir.path);
+      try {
+        await _openBackupBoxes();
+        final storage = LocalStorageService();
+        await storage.accountsBox.put('old', 'account');
+        await storage.gamesBox.put('old', 'game');
+        await storage.analysisBox.put('old', 'analysis');
+        await storage.trainingBox.put('old', 'training');
+        await storage.importMetaBox.put('old', 'metadata');
+        await storage.settingsBox.put('old', 'setting');
+        final before = [
+          storage.accountsBox.toMap(),
+          storage.gamesBox.toMap(),
+          storage.analysisBox.toMap(),
+          storage.trainingBox.toMap(),
+          storage.importMetaBox.toMap(),
+          storage.settingsBox.toMap(),
+        ];
+        final service = BackupService(
+          storage: storage,
+          gameRepository: _FailingGameRepository(storage: storage),
+        );
+        final backup = jsonEncode({
+          'schemaVersion': 1,
+          'accounts': {'new': 'account'},
+          'analyses': {'new': 'analysis'},
+          'training': {'new': 'training'},
+          'importMetadata': {'new': 'metadata'},
+          'settings': {'new': 'setting'},
+        });
+
+        await expectLater(
+          service.restoreJsonBackup(backup, mode: mode),
+          throwsStateError,
+        );
+        expect(storage.accountsBox.toMap(), before[0]);
+        expect(storage.gamesBox.toMap(), before[1]);
+        expect(storage.analysisBox.toMap(), before[2]);
+        expect(storage.trainingBox.toMap(), before[3]);
+        expect(storage.importMetaBox.toMap(), before[4]);
+        expect(storage.settingsBox.toMap(), before[5]);
+      } finally {
+        await Hive.close();
+        await tempDir.delete(recursive: true);
+      }
+    });
+  }
+
+  test('merge keeps existing values and adds missing entries', () async {
+    final tempDir = await Directory.systemTemp.createTemp('trace64_bkp_merge_');
+    Hive.init(tempDir.path);
+    try {
+      await _openBackupBoxes();
+      final storage = LocalStorageService();
+      await storage.settingsBox.put('shared', 'original');
+      final service = BackupService(
+        storage: storage,
+        gameRepository: GameRepository(storage: storage),
+      );
+
+      final result = await service.restoreJsonBackup(
+        jsonEncode({
+          'schemaVersion': 1,
+          'settings': {'shared': 'backup', 'new': 'restored'},
+        }),
+      );
+
+      expect(result.restoredSettings, 1);
+      expect(storage.settingsBox.toMap(), {
+        'shared': 'original',
+        'new': 'restored',
+      });
+    } finally {
+      await Hive.close();
+      await tempDir.delete(recursive: true);
+    }
+  });
+}
+
+Future<void> _openBackupBoxes() async {
+  await Hive.openBox<String>(AppConstants.accountsBox);
+  await Hive.openBox<String>(AppConstants.settingsBox);
+  await Hive.openBox<String>(AppConstants.gamesBox);
+  await Hive.openBox<String>(AppConstants.importMetaBox);
+  await Hive.openBox<String>(AppConstants.analysisBox);
+  await Hive.openBox<String>(AppConstants.trainingBox);
+}
+
+class _FailingGameRepository extends GameRepository {
+  _FailingGameRepository({required super.storage});
+
+  @override
+  Future<SaveGamesResult> saveGames(List<ChessGame> incoming) async {
+    throw StateError('Simulated game write failure');
+  }
 }

@@ -13,6 +13,9 @@ final localStorageProvider = Provider<LocalStorageService>((ref) {
   return LocalStorageService();
 });
 
+/// Signals that backup restore or data clearing changed Hive outside controllers.
+final localDataRevisionProvider = StateProvider<int>((ref) => 0);
+
 final chessComApiProvider = Provider<ChessComApiService>((ref) {
   return ChessComApiService();
 });
@@ -160,6 +163,7 @@ class AccountsController extends StateNotifier<AccountsState> {
 
 final accountsControllerProvider =
     StateNotifierProvider<AccountsController, AccountsState>((ref) {
+      ref.watch(localDataRevisionProvider);
       return AccountsController(ref.watch(accountRepositoryProvider));
     });
 

@@ -48,16 +48,19 @@ final trainingLiveEngineProvider = Provider<ChessEngineService?>((ref) {
 final trainingDataVersionProvider = StateProvider<int>((ref) => 0);
 
 final trainingPreferencesProvider = Provider<TrainingPreferences>((ref) {
+  ref.watch(localDataRevisionProvider);
   ref.watch(trainingDataVersionProvider);
   return ref.watch(trainingRepositoryProvider).getPreferences();
 });
 
 final trainingSessionsProvider = Provider<List<TrainingSessionRecord>>((ref) {
+  ref.watch(localDataRevisionProvider);
   ref.watch(trainingDataVersionProvider);
   return ref.watch(trainingRepositoryProvider).getAllSessions();
 });
 
 final trainingAttemptsProvider = Provider<List<TrainingAttempt>>((ref) {
+  ref.watch(localDataRevisionProvider);
   ref.watch(trainingDataVersionProvider);
   return ref.watch(trainingRepositoryProvider).getAllAttempts();
 });
@@ -65,6 +68,7 @@ final trainingAttemptsProvider = Provider<List<TrainingAttempt>>((ref) {
 final trainingReviewMapProvider = Provider<Map<String, PositionReviewRecord>>((
   ref,
 ) {
+  ref.watch(localDataRevisionProvider);
   ref.watch(trainingDataVersionProvider);
   return ref.watch(trainingRepositoryProvider).getReviewMap();
 });

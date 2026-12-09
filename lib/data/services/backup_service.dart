@@ -185,6 +185,9 @@ class BackupService {
     final metaSnap = Hive.isBoxOpen(AppConstants.importMetaBox)
         ? snapshot(_storage.importMetaBox)
         : null;
+    final settingsSnap = Hive.isBoxOpen(AppConstants.settingsBox)
+        ? snapshot(_storage.settingsBox)
+        : null;
 
     try {
       if (mode == BackupRestoreMode.replace) {
@@ -202,6 +205,9 @@ class BackupService {
         }
         if (Hive.isBoxOpen(AppConstants.importMetaBox)) {
           await _storage.importMetaBox.clear();
+        }
+        if (Hive.isBoxOpen(AppConstants.settingsBox)) {
+          await _storage.settingsBox.clear();
         }
       }
 
@@ -258,23 +264,24 @@ class BackupService {
         restoredImportMetadata: restoredImportMetadata,
         restoredSettings: restoredSettings,
       );
-    } catch (e) {
-      if (mode == BackupRestoreMode.replace) {
-        if (accountsSnap != null) {
-          await restoreSnapshot(_storage.accountsBox, accountsSnap);
-        }
-        if (gamesSnap != null) {
-          await restoreSnapshot(_storage.gamesBox, gamesSnap);
-        }
-        if (analysisSnap != null) {
-          await restoreSnapshot(_storage.analysisBox, analysisSnap);
-        }
-        if (trainingSnap != null) {
-          await restoreSnapshot(_storage.trainingBox, trainingSnap);
-        }
-        if (metaSnap != null) {
-          await restoreSnapshot(_storage.importMetaBox, metaSnap);
-        }
+    } catch (_) {
+      if (accountsSnap != null) {
+        await restoreSnapshot(_storage.accountsBox, accountsSnap);
+      }
+      if (gamesSnap != null) {
+        await restoreSnapshot(_storage.gamesBox, gamesSnap);
+      }
+      if (analysisSnap != null) {
+        await restoreSnapshot(_storage.analysisBox, analysisSnap);
+      }
+      if (trainingSnap != null) {
+        await restoreSnapshot(_storage.trainingBox, trainingSnap);
+      }
+      if (metaSnap != null) {
+        await restoreSnapshot(_storage.importMetaBox, metaSnap);
+      }
+      if (settingsSnap != null) {
+        await restoreSnapshot(_storage.settingsBox, settingsSnap);
       }
       rethrow;
     }

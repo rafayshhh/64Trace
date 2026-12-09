@@ -117,6 +117,7 @@ class AppThemePreferences {
 
 final appThemePreferencesProvider =
     StateNotifierProvider<AppThemeController, AppThemePreferences>((ref) {
+      ref.watch(localDataRevisionProvider);
       return AppThemeController(ref.watch(localStorageProvider));
     });
 

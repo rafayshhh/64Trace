@@ -12,6 +12,7 @@ final boardCustomizationProvider =
     StateNotifierProvider<BoardCustomizationController, BoardCustomization>((
       ref,
     ) {
+      ref.watch(localDataRevisionProvider);
       return BoardCustomizationController(ref.watch(localStorageProvider));
     });
 

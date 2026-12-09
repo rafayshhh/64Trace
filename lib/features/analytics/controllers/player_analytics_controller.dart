@@ -66,9 +66,10 @@ class PlayerAnalyticsCache {
   }
 }
 
-final playerAnalyticsCacheProvider = Provider<PlayerAnalyticsCache>(
-  (ref) => PlayerAnalyticsCache(),
-);
+final playerAnalyticsCacheProvider = Provider<PlayerAnalyticsCache>((ref) {
+  ref.watch(localDataRevisionProvider);
+  return PlayerAnalyticsCache();
+});
 
 final playerAnalyticsReportProvider = Provider<PlayerAnalyticsReport>((ref) {
   final games = ref.watch(gamesListProvider);
