@@ -13,6 +13,9 @@ final localStorageProvider = Provider<LocalStorageService>((ref) {
   return LocalStorageService();
 });
 
+/// Blocks new work while restore or clear is changing local storage.
+final localDataMutationProvider = StateProvider<bool>((ref) => false);
+
 /// Signals that backup restore or data clearing changed Hive outside controllers.
 final localDataRevisionProvider = StateProvider<int>((ref) => 0);
 

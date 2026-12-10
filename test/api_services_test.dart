@@ -37,6 +37,40 @@ ResponseBody _jsonBody(Object data, int statusCode) {
 }
 
 void main() {
+  test(
+    'Lichess stream decodes split UTF-8 and final line without newline',
+    () async {
+      final bytes = utf8.encode(
+        '${jsonEncode({'pgn': 'é chess'})}\n\n${jsonEncode({'pgn': 'second'})}',
+      );
+      final dio = Dio()
+        ..httpClientAdapter = _MockAdapter((options) {
+          expect(options.queryParameters.containsKey('max'), isFalse);
+          expect(options.queryParameters['pgnInJson'], isTrue);
+          return ResponseBody(
+            Stream.fromIterable(bytes.map((b) => Uint8List.fromList([b]))),
+            200,
+          );
+        });
+      expect(
+        await LichessApiService(dio: dio).streamPublicGames('hero').toList(),
+        ['é chess', 'second'],
+      );
+    },
+  );
+  test('Lichess stream rejects missing PGN and malformed JSON', () async {
+    for (final payload in ['{"id":"x"}', '{broken']) {
+      final dio = Dio()
+        ..httpClientAdapter = _MockAdapter(
+          (_) => ResponseBody.fromString(payload, 200),
+        );
+      await expectLater(
+        LichessApiService(dio: dio).streamPublicGames('hero').toList(),
+        throwsFormatException,
+      );
+    }
+  });
+
   group('ChessComApiService', () {
     test('parses public profile and stats', () async {
       final dio = Dio()

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -13,6 +15,53 @@ class LichessApiService {
           dio ?? DioClientFactory.create(baseUrl: AppConstants.lichessBaseUrl);
 
   final Dio _dio;
+
+  /// Streams complete PGNs without buffering the player's entire archive.
+  Stream<String> streamPublicGames(
+    String username, {
+    int? max,
+    int? sinceMs,
+    int? untilMs,
+    CancelToken? cancelToken,
+  }) async* {
+    try {
+      final response = await _dio.get<ResponseBody>(
+        '/games/user/${Uri.encodeComponent(username.trim())}',
+        queryParameters: {
+          'max': ?max,
+          'since': ?sinceMs,
+          'until': ?untilMs,
+          'pgnInJson': true,
+          'opening': true,
+        },
+        cancelToken: cancelToken,
+        options: Options(
+          responseType: ResponseType.stream,
+          receiveTimeout: const Duration(minutes: 2),
+          headers: {'Accept': 'application/x-ndjson'},
+        ),
+      );
+      final body = response.data;
+      if (body == null) throw const FormatException('Empty game response.');
+      final lines = body.stream
+          .cast<List<int>>()
+          .transform(utf8.decoder)
+          .transform(const LineSplitter());
+      await for (final line in lines) {
+        if (cancelToken?.isCancelled ?? false) return;
+        if (line.trim().isEmpty) continue;
+        final record = jsonDecode(line);
+        if (record is! Map<String, dynamic> ||
+            record['pgn'] is! String ||
+            (record['pgn'] as String).trim().isEmpty) {
+          throw const FormatException('Game response is missing PGN data.');
+        }
+        yield record['pgn'] as String;
+      }
+    } on DioException catch (e) {
+      throw _mapDioError(e, username);
+    }
+  }
 
   /// Validates and fetches public profile + current ratings for [username].
   Future<LinkedAccount> fetchPublicAccount(String username) async {

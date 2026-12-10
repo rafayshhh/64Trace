@@ -10,9 +10,17 @@ import '../../core/widgets/app_card.dart';
 import '../../data/models/linked_account.dart';
 import '../../data/services/backup_service.dart';
 import '../themes/app_theme_controller.dart';
+import '../analysis/controllers/analysis_controller.dart';
 import '../accounts/account_controller.dart';
 import '../accounts/connect_account_dialog.dart';
 import '../imports/import_controller.dart';
+
+final backupServiceProvider = Provider<BackupService>(
+  (ref) => BackupService(
+    storage: ref.watch(localStorageProvider),
+    gameRepository: ref.watch(gameRepositoryProvider),
+  ),
+);
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -20,6 +28,10 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accounts = ref.watch(accountsControllerProvider);
+    final dataBusy =
+        ref.watch(localDataMutationProvider) ||
+        ref.watch(importControllerProvider).isRunning ||
+        ref.watch(analysisControllerProvider).isRunning;
     final themeMode = ref.watch(
       appThemePreferencesProvider.select((p) => p.themeMode),
     );
@@ -88,10 +100,7 @@ class SettingsScreen extends ConsumerWidget {
                     'Copy portable JSON backup to clipboard',
                   ),
                   onTap: () async {
-                    final service = BackupService(
-                      storage: ref.read(localStorageProvider),
-                      gameRepository: ref.read(gameRepositoryProvider),
-                    );
+                    final service = ref.read(backupServiceProvider);
                     final json = service.exportJsonBackup();
                     await Clipboard.setData(ClipboardData(text: json));
                     if (context.mounted) {
@@ -132,7 +141,9 @@ class SettingsScreen extends ConsumerWidget {
                   leading: const Icon(Icons.download_outlined),
                   title: const Text('Import Local Backup'),
                   subtitle: const Text('Restore & merge or replace from JSON'),
-                  onTap: () => _showRestoreDialog(context, ref),
+                  onTap: dataBusy
+                      ? null
+                      : () => _showRestoreDialog(context, ref),
                 ),
                 const Divider(),
                 ListTile(
@@ -141,40 +152,69 @@ class SettingsScreen extends ConsumerWidget {
                     color: AppColors.error,
                   ),
                   title: const Text('Clear All Local Data'),
-                  subtitle: const Text(
-                    'Removes linked usernames and cached data from this device',
+                  subtitle: Text(
+                    dataBusy ? 'Wait for the current operation to finish.' : 'Removes linked usernames and cached data from this device',
                   ),
-                  onTap: () async {
-                    final confirmed = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: const Text('Clear All Local Data?'),
-                        content: const Text(
-                          'This will permanently remove your linked usernames, imported games, and sync metadata from this device.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(ctx).pop(false),
-                            child: const Text('Cancel'),
-                          ),
-                          FilledButton(
-                            onPressed: () => Navigator.of(ctx).pop(true),
-                            child: const Text('Clear Data'),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (confirmed != true) return;
-                    await ref
-                        .read(accountsControllerProvider.notifier)
-                        .clearAllLocalData();
-                    ref.read(localDataRevisionProvider.notifier).state++;
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Local data cleared.')),
-                      );
-                    }
-                  },
+                  onTap: dataBusy
+                      ? null
+                      : () async {
+                          final confirmed = await showDialog<bool>(
+                            context: context,
+                            builder: (ctx) => AlertDialog(
+                              title: const Text('Clear All Local Data?'),
+                              content: const Text(
+                                'This will permanently remove your linked usernames, imported games, and sync metadata from this device.',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(ctx).pop(false),
+                                  child: const Text('Cancel'),
+                                ),
+                                FilledButton(
+                                  onPressed: () => Navigator.of(ctx).pop(true),
+                                  child: const Text('Clear Data'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirmed != true) return;
+                          if (!context.mounted) return;
+                          if (ref.read(importControllerProvider).isRunning ||
+                              ref.read(analysisControllerProvider).isRunning ||
+                              ref.read(localDataMutationProvider)) {
+                            return;
+                          }
+                          final lock = ref.read(
+                            localDataMutationProvider.notifier,
+                          );
+                          final revision = ref.read(
+                            localDataRevisionProvider.notifier,
+                          );
+                          lock.state = true;
+                          try {
+                            await ref
+                                .read(accountsControllerProvider.notifier)
+                                .clearAllLocalData();
+                            revision.state++;
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Local data cleared.'),
+                                ),
+                              );
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Could not clear data: $e'),
+                                ),
+                              );
+                            }
+                          } finally {
+                            lock.state = false;
+                          }
+                        },
                 ),
               ],
             ),
@@ -271,6 +311,7 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _showRestoreDialog(BuildContext context, WidgetRef ref) {
     return showDialog<void>(
       context: context,
+      barrierDismissible: false,
       builder: (_) => _RestoreBackupDialog(
         onRestored: (res) {
           ref.read(localDataRevisionProvider.notifier).state++;
@@ -311,6 +352,7 @@ class _RestoreBackupDialog extends ConsumerStatefulWidget {
 class _RestoreBackupDialogState extends ConsumerState<_RestoreBackupDialog> {
   final _controller = TextEditingController();
   bool _replaceExisting = false;
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -320,66 +362,89 @@ class _RestoreBackupDialogState extends ConsumerState<_RestoreBackupDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Restore JSON Backup'),
-      content: SizedBox(
-        width: 420,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: _controller,
-                maxLines: 6,
-                decoration: const InputDecoration(
-                  hintText: 'Paste exported 64Trace JSON backup...',
+    return PopScope(
+      canPop: !_submitting,
+      child: AlertDialog(
+        title: const Text('Restore JSON Backup'),
+        content: SizedBox(
+          width: 420,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: _controller,
+                  enabled: !_submitting,
+                  maxLines: 6,
+                  decoration: const InputDecoration(
+                    hintText: 'Paste exported 64Trace JSON backup...',
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _replaceExisting,
-                onChanged: (v) => setState(() => _replaceExisting = v ?? false),
-                title: const Text('Replace existing local data'),
-                subtitle: const Text(
-                  'Unchecked merges and deduplicates safely.',
+                const SizedBox(height: AppSpacing.md),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _replaceExisting,
+                  onChanged: _submitting
+                      ? null
+                      : (v) => setState(() => _replaceExisting = v ?? false),
+                  title: const Text('Replace existing local data'),
+                  subtitle: const Text(
+                    'Unchecked merges and deduplicates safely.',
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
+        actions: [
+          TextButton(
+            onPressed: _submitting ? null : () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: _submitting ? null : _submit,
+            child: Text(
+              _submitting
+                  ? 'Restoring…'
+                  : _replaceExisting
+                  ? 'Replace & Restore'
+                  : 'Merge & Restore',
+            ),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: _submit,
-          child: Text(
-            _replaceExisting ? 'Replace & Restore' : 'Merge & Restore',
-          ),
-        ),
-      ],
     );
   }
 
   Future<void> _submit() async {
+    if (_submitting) return;
+    if (ref.read(importControllerProvider).isRunning ||
+        ref.read(analysisControllerProvider).isRunning ||
+        ref.read(localDataMutationProvider)) {
+      widget.onError(StateError('Wait for the current operation to finish.'));
+      return;
+    }
+    final lock = ref.read(localDataMutationProvider.notifier);
+    setState(() => _submitting = true);
+    lock.state = true;
     try {
-      final service = BackupService(
-        storage: ref.read(localStorageProvider),
-        gameRepository: ref.read(gameRepositoryProvider),
-      );
+      final service = ref.read(backupServiceProvider);
       final res = await service.restoreJsonBackup(
         _controller.text,
         mode: _replaceExisting
             ? BackupRestoreMode.replace
             : BackupRestoreMode.merge,
       );
-      if (mounted) Navigator.of(context).pop();
-      widget.onRestored(res);
+      if (mounted) {
+        setState(() => _submitting = false);
+        Navigator.of(context).pop();
+        widget.onRestored(res);
+      }
     } catch (e) {
-      widget.onError(e);
+      if (mounted) widget.onError(e);
+    } finally {
+      lock.state = false;
+      if (mounted) setState(() => _submitting = false);
     }
   }
 }

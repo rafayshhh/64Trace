@@ -74,7 +74,7 @@ class AnalysisController extends StateNotifier<AnalysisProgress> {
     bool forceReanalyze = false,
     bool resumeFromCheckpoint = false,
   }) async {
-    if (state.isRunning) return;
+    if (state.isRunning || _ref.read(localDataMutationProvider)) return;
 
     final repo = _ref.read(analysisRepositoryProvider);
     if (!forceReanalyze && !resumeFromCheckpoint) {

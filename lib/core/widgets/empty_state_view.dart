@@ -31,11 +31,15 @@ class EmptyStateView extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   decoration: BoxDecoration(
-                    color: AppColors.bgElevated,
+                    color: theme.colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(AppRadii.lg),
-                    border: Border.all(color: AppColors.borderSubtle),
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
                   ),
-                  child: Icon(icon, size: 32, color: AppColors.textSecondary),
+                  child: Icon(
+                    icon,
+                    size: 32,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(

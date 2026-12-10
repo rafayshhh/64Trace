@@ -4,6 +4,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Keep device integration tests separate from the user's installed archive.
+val integrationTestTarget = (project.findProperty("target") as? String)
+    ?.replace('\\', '/')?.contains("integration_test/") == true
+
 android {
     namespace = "com.kreatekode.trace64"
     compileSdk = flutter.compileSdkVersion
@@ -17,6 +21,9 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.kreatekode.trace64"
+        if (integrationTestTarget) {
+            applicationIdSuffix = ".integrationtest"
+        }
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
